@@ -1,0 +1,33 @@
+/* Couleurs du globe lui-même : en haut de globe.js */
+:root{--fond:#04251f;--texte:#fff;--accent:#7de2b4;--police:"Vend Sans","Helvetica Neue",Arial,sans-serif;color-scheme:dark;}
+*{box-sizing:border-box;}
+html{background:var(--fond);}
+body{margin:0;color:var(--texte);font:400 18px/1.5 var(--police);}
+
+#globe{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;}
+.bandeau,main,footer{position:relative;z-index:1;}
+
+.bandeau{position:fixed;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;
+  padding:16px 20px;pointer-events:none;}
+.bandeau>*{pointer-events:auto;}
+.bandeau img{display:block;width:84px;height:auto;}
+#pause{font:500 14px/1 var(--police);color:var(--texte);background:rgba(4,37,31,.75);border:1px solid rgba(255,255,255,.45);
+  border-radius:4px;padding:10px 12px;cursor:pointer;}
+#pause:hover{border-color:var(--accent);color:var(--accent);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+
+.ouverture{min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;justify-content:center;padding:0 20px 6vh;text-align:center;}
+.ouverture>div{max-width:720px;text-shadow:0 0 14px var(--fond),0 0 4px var(--fond);}
+h1{margin:0 0 8px;font-weight:700;font-size:clamp(32px,6vw,60px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance;}
+.ouverture p{margin:0;font-size:clamp(17px,2vw,20px);line-height:1.4;text-wrap:balance;}
+
+.passage{max-width:618px;margin:40vh auto 110vh;padding:0 20px;font-size:clamp(20px,2.4vw,24px);line-height:1.45;font-weight:500;
+  text-shadow:0 0 14px var(--fond),0 0 4px var(--fond);}
+.passage:last-child{margin-bottom:70vh;}
+.passage p{margin:0 0 1em;}
+.passage p:last-child{margin-bottom:0;}
+h2{margin:0 0 .5em;font-weight:700;font-size:1.35em;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;}
+.passage a{color:var(--accent);text-underline-offset:3px;}
+.passage strong{font-weight:700;}
+
+footer{padding:0 20px 20px;text-align:center;font-size:13px;color:#c4d6d1;}

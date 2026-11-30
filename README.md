@@ -90,3 +90,11 @@ Code d'intégration (bloc HTML personnalisé dans WordPress ; ajouter le script 
 ```html
 <iframe src="https://vert-le-media.github.io/cartes/coupes-rases/" title="Carte des coupes rases en France entre 2019 et 2025" width="100%" height="950" style="border:0; max-width:100%;" loading="lazy" allow="fullscreen" allowfullscreen> </iframe>
 ```
+
+## globe-texte
+
+Globe en rotation derrière un texte défilant (page plein écran, à lier plutôt qu'à intégrer en iframe).
+
+- Page : https://vert-le-media.github.io/cartes/globe-texte/
+- Fond de carte : Natural Earth (domaine public).
+- Fichiers copiés depuis `2026-11_globe-texte/04_exports/globe-texte` : ne pas les modifier ici.
