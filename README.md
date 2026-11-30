@@ -93,8 +93,32 @@ Code d'intégration (bloc HTML personnalisé dans WordPress ; ajouter le script 
 
 ## globe-texte
 
-Globe en rotation derrière un texte défilant (page plein écran, à lier plutôt qu'à intégrer en iframe).
+Globe en rotation dans la colonne de l'article, derrière un texte défilant.
 
-- Page : https://vert-le-media.github.io/cartes/globe-texte/
+- Aperçu : https://vert-le-media.github.io/cartes/globe-texte/
 - Fond de carte : Natural Earth (domaine public).
 - Fichiers copiés depuis `2026-11_globe-texte/04_exports/globe-texte` : ne pas les modifier ici.
+
+Bloc HTML personnalisé (à coller directement dans l'article, pas en iframe) :
+
+```html
+<!-- Globe Vert : à coller dans un bloc « HTML personnalisé ». Remplacer seulement les textes. -->
+<link rel="stylesheet" href="https://vert-le-media.github.io/cartes/globe-texte/globe.css">
+<div class="vert-globe">
+  <div class="vg-fond"><canvas aria-hidden="true"></canvas></div>
+  <div class="vg-textes">
+    <!-- Un bloc = un passage de texte devant le globe. Dupliquer ou supprimer librement. -->
+    <div class="vg-passage">
+      <p>Premier passage à remplacer. Ce texte monte avec le défilement et passe devant le globe, qui s’efface à l’arrière-plan.</p>
+      <p>Un passage peut contenir plusieurs paragraphes, <strong>des mots en gras</strong> ou <a href="https://vert.eco">un lien</a>.</p>
+    </div>
+    <div class="vg-passage">
+      <p>Deuxième passage à remplacer. Entre deux passages, le globe réapparaît nettement.</p>
+    </div>
+    <div class="vg-passage">
+      <p>Dernier passage à remplacer. L’article reprend ensuite normalement.</p>
+    </div>
+  </div>
+</div>
+<script src="https://vert-le-media.github.io/cartes/globe-texte/globe.js" defer></script>
+```

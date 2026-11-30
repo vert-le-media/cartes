@@ -4,49 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Titre de la page | Vert</title>
+<title>Globe et texte (aperçu) | Vert</title>
+<!-- Fichier généré par 06_scripts/02_page_apercu.py : ne pas éditer ici -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vend+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="globe.css">
+<style>
+body{margin:0;background:#fff;color:#000;font:400 17px/1.6 "Vend Sans","Helvetica Neue",Arial,sans-serif;}
+.article{max-width:619px;margin:0 auto;padding:32px 20px;box-sizing:content-box;}
+.article p{margin:0 0 1.2em;}
+</style>
 </head>
 <body>
-
-<!-- Arrière-plan : toujours sous le texte, ne capte aucun clic -->
-<canvas id="globe" aria-hidden="true"></canvas>
-
-<header class="bandeau">
-  <a href="https://vert.eco"><img src="logo-vert-blanc.png" alt="Vert" width="600" height="163"></a>
-  <button id="pause" type="button" hidden>Arrêter le globe</button>
-</header>
-
-<main>
-  <section class="ouverture">
-    <div>
-      <h1>Titre de la page</h1>
-      <p>Chapô à remplacer : une ou deux phrases qui posent le sujet.</p>
+<main class="article">
+<p>Paragraphe d’article, pour l’aperçu. Le globe arrive dans la colonne, à la suite du texte, comme une image.</p>
+<!-- Globe Vert : à coller dans un bloc « HTML personnalisé ». Remplacer seulement les textes. -->
+<link rel="stylesheet" href="globe.css">
+<div class="vert-globe">
+  <div class="vg-fond"><canvas aria-hidden="true"></canvas></div>
+  <div class="vg-textes">
+    <!-- Un bloc = un passage de texte devant le globe. Dupliquer ou supprimer librement. -->
+    <div class="vg-passage">
+      <p>Premier passage à remplacer. Ce texte monte avec le défilement et passe devant le globe, qui s’efface à l’arrière-plan.</p>
+      <p>Un passage peut contenir plusieurs paragraphes, <strong>des mots en gras</strong> ou <a href="https://vert.eco">un lien</a>.</p>
     </div>
-  </section>
-
-  <!-- Un bloc = un passage de texte devant le globe. Dupliquer ou supprimer librement. -->
-  <section class="passage">
-    <p>Premier passage à remplacer. Ce texte monte avec le défilement et passe devant le globe, qui s’assombrit et reste à l’arrière-plan.</p>
-    <p>Un bloc peut contenir plusieurs paragraphes, <strong>des mots en gras</strong> ou <a href="https://vert.eco">un lien</a>.</p>
-  </section>
-
-  <section class="passage">
-    <h2>Intertitre à remplacer</h2>
-    <p>Deuxième passage à remplacer. Entre deux blocs, le globe retrouve sa pleine lumière.</p>
-  </section>
-
-  <section class="passage">
-    <p>Dernier passage à remplacer.</p>
-  </section>
+    <div class="vg-passage">
+      <p>Deuxième passage à remplacer. Entre deux passages, le globe réapparaît nettement.</p>
+    </div>
+    <div class="vg-passage">
+      <p>Dernier passage à remplacer. L’article reprend ensuite normalement.</p>
+    </div>
+  </div>
+</div>
+<script src="globe.js" defer></script>
+<p>Paragraphe d’article, pour l’aperçu. Le texte reprend sous le globe.</p>
+<p>Fin de l’aperçu.</p>
 </main>
-
-<footer>Fond de carte : Natural Earth</footer>
-
-<script src="terres.js"></script>
-<script src="globe.js"></script>
 </body>
 </html>
