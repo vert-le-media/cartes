@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>El Niño : globe et texte | Vert</title>
+<!-- Généré par 06_scripts/07_globe-texte.py : ne pas éditer ici -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vend+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#fff;color:#000;font:400 17px/1.6 "Vend Sans","Helvetica Neue",Arial,sans-serif}.article{max-width:619px;margin:0 auto;padding:0 20px 32px}.article p{margin:0 0 1.2em}</style>
+</head><body><main class="article">
+<!-- El Niño, globe et texte : un bloc .vn-passage = un texte devant l'image, dans l'ordre des transitions. Remplacer seulement les textes ; garder cinq passages. -->
+<link rel="stylesheet" href="globe-el-nino.css">
+<!-- data-picto : losange ou carre -->
+<div class="vert-globe-nino" data-picto="losange">
+  <div class="vn-fond" aria-hidden="true"></div>
+  <div class="vn-textes">
+    <!-- 1 : la projection azimutale devient le globe -->
+    <div class="vn-passage">
+      <p><strong>Lorem ipsum.</strong> Dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+    </div>
+    <!-- 2 : le globe devient la Miller, situation normale -->
+    <div class="vn-passage">
+      <p><strong>Situation normale.</strong> Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    </div>
+    <!-- 3 : El Niño -->
+    <div class="vn-passage">
+      <p><strong>El Niño.</strong> Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident.</p>
+    </div>
+    <!-- 4 : la Miller redevient un globe, conséquences attendues -->
+    <div class="vn-passage">
+      <p><strong>Conséquences attendues.</strong> Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam.</p>
+    </div>
+    <!-- 5 : super El Niño, pictos des conséquences déjà connues -->
+    <div class="vn-passage">
+      <p><strong>Super El Niño.</strong> Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos.</p>
+    </div>
+  </div>
+</div>
+<p class="vert-globe-nino-sources">Conséquences attendues (pluies, décembre à février) : saisons souvent plus sèches ou plus humides que d’habitude sur les terres émergées pendant 10 épisodes El Niño (1982-83, 1986-87, 1987-88, 1991-92, 1997-98, 2002-03, 2009-10, 2015-16, 2018-19, 2023-24). Teinte foncée : signal plus fréquent. Cartes du Pacifique : schémas, formes indicatives, sans échelle de température. Sources : GPCP v2.3 (NOAA), indice ONI (NOAA CPC).</p>
+<script src="globe-el-nino.js" defer></script>
+
+<p>Paragraphe d’article, pour l’aperçu. Le texte reprend sous le globe.</p>
+</main></body></html>

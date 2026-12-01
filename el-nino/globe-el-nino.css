@@ -1,0 +1,26 @@
+/* Tout est préfixé .vert-globe-nino : rien ne touche le reste de l'article. Police, taille et couleur du texte = celles du site. */
+.vert-globe-nino{position:relative;margin:1.5em 0;}
+.vert-globe-nino .vn-fond{display:none;}
+/* Sans JavaScript ou sans WebGL, .vn-actif n'est pas posé : les textes s'affichent comme des paragraphes ordinaires. */
+.vert-globe-nino.vn-actif .vn-fond{display:block;position:sticky;top:calc(50vh - var(--vn-h)/2);height:var(--vn-h);z-index:0;pointer-events:none;}
+.vert-globe-nino .vn-scene{position:relative;width:var(--vn-w);aspect-ratio:1400/1650;margin:0 auto;overflow:hidden;background:#fff;isolation:isolate;}
+.vert-globe-nino .vn-scene canvas,.vert-globe-nino .vn-plan,.vert-globe-nino .vn-miller>img,.vert-globe-nino .vn-miller>svg{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;display:block;}
+.vert-globe-nino .vn-dessin img{position:absolute;left:0;top:50%;width:100%;max-width:none;height:auto;aspect-ratio:1;margin:0;transform:translateY(-50%);}
+.vert-globe-nino.vn-libre .vn-globe{pointer-events:auto;touch-action:pan-y;cursor:grab;}
+.vert-globe-nino.vn-libre .vn-globe.prise{cursor:grabbing;}
+.vert-globe-nino .vn-globe:focus-visible{outline:2px solid #f95a35;outline-offset:-2px;}
+.vert-globe-nino .vn-aide{position:absolute;left:0;right:0;bottom:2%;text-align:center;font-size:13px;line-height:1.2;color:#555;opacity:0;}
+.vert-globe-nino .vn-pictos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.vert-globe-nino .vn-pictos button{all:unset;position:absolute;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;display:flex;align-items:center;justify-content:center;cursor:pointer;visibility:hidden}
+.vert-globe-nino .vn-pictos.vif button{pointer-events:auto}.vert-globe-nino .vn-pictos button svg{width:24px;height:24px;overflow:visible}.vert-globe-nino .vn-pictos button:focus-visible{outline:2px solid #f95a35;outline-offset:-4px}
+.vert-globe-nino .vn-pictos .bulle{position:absolute;left:0;top:0;display:none;background:#fff;border:1px solid #1a1a1a;border-radius:4px;padding:4px 8px;font-size:13px;line-height:1.3;color:#1a1a1a;text-shadow:none;white-space:nowrap}
+.vert-globe-nino .vn-leg svg{width:20px;height:20px;vertical-align:-5px;margin-right:2px;}
+.vert-globe-nino .vn-leg{height:54px;padding-top:4px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:center;align-content:flex-start;font-size:13px;line-height:1.25;color:#1a1a1a;}
+.vert-globe-nino .vn-leg i{display:inline-block;width:16px;height:11px;margin-right:2px;vertical-align:-1px;}
+.vert-globe-nino .vn-textes{position:relative;z-index:1;}
+.vert-globe-nino.vn-actif .vn-textes{padding:20vh 0 calc(var(--vn-h) + 30vh);pointer-events:none;}
+.vert-globe-nino .vn-passage{pointer-events:auto;}
+.vert-globe-nino.vn-actif .vn-passage+.vn-passage{margin-top:calc(var(--vn-h) + 40vh);}
+.vert-globe-nino.vn-actif .vn-passage{text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 14px #fff;}
+.vert-globe-nino .vn-passage>:last-child{margin-bottom:0;}
+.vert-globe-nino-sources{font-size:12px;line-height:1.4;color:#555;}
