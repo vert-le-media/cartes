@@ -8,13 +8,14 @@ const REG = {
   discret: 0.28,    // présence de l'image derrière le texte (1 = pleine)
   gris: 1,          // part de gris derrière le texte (1 = noir et blanc)
   declenche: [0.1, 0.42, 0.42, 0.42, 0.42],  // pour chaque texte : part de son trajet devant l'image à laquelle la transition part (0 = il entre, 1 = il est sorti)
-  durees: [3.2, 5, 2.6, 4.2, 1.8]  // durée de chaque transition, en secondes : azimutale-globe, globe-Miller, normale-El Niño, Miller-globe, conséquences-super El Niño
+  durees: [3.2, 5, 4, 4.2, 1.8]  // durée de chaque transition, en secondes : azimutale-globe, globe-Miller, normale-El Niño, Miller-globe, conséquences-super El Niño
 };
 const src = document.currentScript && document.currentScript.src, BASE = src ? src.replace(/[^\/]*$/, '') : '';
+const LEGENDE = 96;   // hauteur réservée à la légende (= .vn-leg dans le css)
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const L2 = '<span><i style="background:#a02d14"></i><i style="background:#ae4a35"></i><i style="background:#c37a6b"></i>Eau chaude</span><span><i style="background:#3f8fab"></i><i style="background:#5ba5bb"></i><i style="background:#7cb8cb"></i>Eau froide</span>';
-const L1 = '<span><i style="background:#a02d14"></i><i style="background:#de8c70"></i>Souvent plus sec</span><span><i style="background:#23708f"></i><i style="background:#68b2cf"></i>Souvent plus humide (déc.-fév.)</span>';
-// étapes : 0 azimutale, 1 globe vide, 2 Miller normale, 3 Miller El Niño, 4 globe des conséquences, 5 globe du super El Niño (vide)
+const L2 = '<span><i class="trame chaude"></i>Eau chaude</span><span><i class="trame froide"></i>Eau froide</span>';
+const L1 = '<div class="grille"><b>Pendant les El Niño passés (déc.-fév.)</b><span></span><span>1 fois sur 2 environ</span><span>plus de 6 fois sur 10</span><span>Plus sec</span><i style="background:#de8c70"></i><i style="background:#a02d14"></i><span>Plus humide</span><i style="background:#68b2cf"></i><i style="background:#23708f"></i></div>';
+// étapes : 0 azimutale, 1 globe vide, 2 Miller normale, 3 Miller El Niño, 4 globe des conséquences, 5 globe du super El Niño (zones + pictos)
 const LEG = ['', '', L2, L2, L1, ''];
 const HTML = '<div class="vn-scene">' +
   '<div class="vn-plan vn-miller"><img class="vn-fondm" decoding="sync" alt=""><canvas class="vn-champ"></canvas><canvas class="vn-vents"></canvas>' +
@@ -85,8 +86,12 @@ void main(){vec2 px=(uv-.5)*res;px.y-=dec;vec2 q=px/R;float rr=length(q),rp=rr*R
  if(db<-3.*dp-1.){float o=.22*exp(min(0.,db)/(9.*dp))*(1.-m);sortie=vec4(mix(vec3(1.-o),texture(carte,vec2(uv.x,1.-uv.y)).rgb,smoothstep(.94,1.,m)),1.);return;}
  }
  lo+=lon;vec2 t=vec2(lo/6.2831853+.5,.5-la/3.14159265);
- float sd=(textureLod(terres,t,0.).r*255.-128.)/127.*500.;vec2 gr=vec2(dFdx(sd),dFdy(sd));float g=clamp(length(gr),.5,400.),d=sd/g/dp;
- d+=(bruit(gl_FragCoord.xy/dp*.22)-.5)*.7;
+ float sd=(textureLod(terres,t,0.).r*255.-128.)/127.*500.;
+ // pente de la distance : quatre lectures autour du point (plus lisse que dFdx(sd), constant par blocs de 2 × 2 pixels)
+ vec2 jx=dFdx(t),jy=dFdy(t);jx.x-=floor(jx.x+.5);jy.x-=floor(jy.x+.5);vec2 px1=vec2(1.,0.)/2048.,py1=vec2(0.,1.)/1024.;
+ vec2 gt=vec2(textureLod(terres,t+px1,0.).r-textureLod(terres,t-px1,0.).r,textureLod(terres,t+py1,0.).r-textureLod(terres,t-py1,0.).r)*255./127.*500.*vec2(1024.,512.);
+ vec2 gr=vec2(dot(gt,jx),dot(gt,jy));float g=clamp(length(gr),.5,400.),d=sd/g/dp;
+ d+=(bruit(gl_FragCoord.xy/dp*.22)-.5)*.2;
  float terre=smoothstep(-.5,.5,d*dp),pa=smoothstep(.1,.75,m);
  vec2 so=q-vec2(-.35,.35);float om=smoothstep(.35,1.25,length(so)+.12*(bruit(q*5.)-.5))*(1.-smoothstep(0.,.6,m));
  float gn=step(h(floor(gl_FragCoord.xy/(1.15*dp))),smoothstep(.25,.85,om));
@@ -100,7 +105,8 @@ void main(){vec2 px=(uv-.5)*res;px.y-=dec;vec2 q=px/R;float rr=length(q),rp=rr*R
  sol=mix(sol,cz,z0*.92);
  sol=mix(sol,vec3(.07),pts*mix(1.,.45,z0));
  vec3 col=mix(mer,sol,terre);
- float tr=1.-smoothstep(.75*dp-.6,.75*dp+.6,abs(d)*dp);col=mix(col,vec3(.07),tr);
+ // littoral : pinceau Illustrator « Plat 5 pt » (arrondi 0 %, angle 90°) : plein sur les côtes horizontales, délié sur les verticales
+ float tp=(.24+.62*abs(gr.y)/max(length(gr),1e-4))*dp,tr=1.-smoothstep(tp-.5,tp+.5,abs(d)*dp);col=mix(col,vec3(.07),tr);
  float an=atan(q.y,q.x);float u=(an-1.35)/1.85;if(u<0.)u=9.;float ep=(u<1.?1.5*dp*sin(3.14159*pow(u,.7)):0.)*(.7+.6*bruit(q*30.));
  col=mix(col,vec3(.97),smoothstep(.6,-.6,abs(rp-R*.957)-ep)*step(.01,ep)*(1.-smoothstep(.5,.8,k0)));   // reflet : azimutale seulement, il s'efface quand la sphère se forme
  if(m>0.){float dl=mod(lo-radians(214.513)+PI,2.*PI)-PI;vec2 tc=vec2((700.+dl*354.816)/1400.,(823.5-myr(la)*354.816)/1650.);vec3 cm=textureLod(carte,tc,0.).rgb;float eb=.5-abs(tc.x-.5);col=mix(col,cm,smoothstep(.66,.98,m)*smoothstep(0.,.002+.16*(1.-smoothstep(.75,1.,m)),eb));}
@@ -119,11 +125,11 @@ void main(){vec2 px=(uv-.5)*res;px.y-=dec;vec2 q=px/R;float rr=length(q),rp=rr*R
  c.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p||etape!=1)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(pts.size>1){const s=span();if(ecart)G.zoom=Math.max(1,Math.min(3,G.zoom*s/ecart));ecart=s}else{const k=deg(),t=performance.now(),dt=Math.max(8,t-tp);tp=t;const l=-dx*k,f=e.pointerType=='mouse'||G.zoom>1.05?dy*k:0;G.lon+=l;G.lat=bl(G.lat+f);G.vl=l*16.7/dt;G.vf=f*16.7/dt}dessinerGlobe()};
  c.onpointerup=c.onpointercancel=e=>{if(pts.delete(e.pointerId))G.actif=performance.now();if(performance.now()-tp>90)G.vl=G.vf=0;if(!pts.size)c.classList.remove('prise')};
- // globes de fin (G.base) : 3 s après la dernière manipulation, retour à la position de départ, puis la rotation reprend
+ // globes de fin (G.base) : 3 s après la dernière manipulation, le globe se redresse là où il est (latitude et zoom de départ, longitude gardée), puis la rotation reprend
  const DELAI=3000,RETOUR=1600;
  G.pas=p=>{if((etape!=1&&!G.libre)||pts.size||G.fige)return;const t=performance.now();
-  if(G.ret){const r=G.ret,k=calme?1:Math.min(1,(t-r.t)/RETOUR),e=lisse(k);G.lon=r.lon+r.d*e;G.lat=r.lat+(G.base.lat-r.lat)*e;G.zoom=r.zoom+(1-r.zoom)*e;if(k>=1){G.ret=null;G.tourne=calme?0:1}dessinerGlobe();return}
-  if(G.base&&G.actif&&t-G.actif>DELAI){G.actif=0;G.vl=G.vf=0;G.ret={t,lon:G.lon,d:((G.base.lon-G.lon)%360+540)%360-180,lat:G.lat,zoom:G.zoom};return}
+  if(G.ret){const r=G.ret,k=calme?1:Math.min(1,(t-r.t)/RETOUR),e=lisse(k);G.lat=r.lat+(G.base.lat-r.lat)*e;G.zoom=r.zoom+(1-r.zoom)*e;if(k>=1){G.ret=null;G.tourne=calme?0:1}dessinerGlobe();return}
+  if(G.base&&G.actif&&t-G.actif>DELAI){G.actif=0;G.vl=G.vf=0;G.ret={t,lat:G.lat,zoom:G.zoom};return}
   if(G.tourne){G.lon-=.07*p*G.tourne;dessinerGlobe()}else if(Math.abs(G.vl)+Math.abs(G.vf)>.02){G.lon+=G.vl*p;G.lat=bl(G.lat+G.vf*p);const a=Math.pow(.94,p);G.vl*=a;G.vf*=a;dessinerGlobe()}};
  c.onkeydown=e=>{const m={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[e.key];if(!m||etape!=1)return;e.preventDefault();G.tourne=0;G.ret=null;G.actif=performance.now();G.lon+=m[0];G.lat=Math.max(-60,Math.min(60,G.lat+m[1]));dessinerGlobe()};return true}
 // --- Pacifique
@@ -132,39 +138,71 @@ const pX=l=>(X180+(l-180)*KM)/1400,pY=f=>(YE-my(f)*KM)/1650;
 const M={nino:0,app:0};let rendreM=()=>{};
 // schéma : carte sans zones -> situation normale (app) ; normale -> El Niño (n), l'eau chaude gagnant d'ouest en est
 async function pacifique(){const c=$('#champ'),g=gl2(c);if(!g)return;const p=prog(g,`
-uniform sampler2D base,normale,nino;uniform float n,app;
-void main(){vec2 t=vec2(uv.x,1.-uv.y);vec3 b=texture(base,t).rgb,a=texture(normale,t).rgb,e=texture(nino,t).rgb;
- float f=smoothstep(0.,.45,n*1.45-uv.x);
- sortie=vec4(mix(b,mix(a,e,f),app),1.);}`);
- const im=await Promise.all([D.miller,D.normale,D.nino].map(charge));im.forEach((x,i)=>tex(g,i,x));['base','normale','nino'].forEach((k,i)=>g.uniform1i(p.u(k),i));
- rendreM=()=>{const r=Math.min(2,devicePixelRatio||1),W=Math.round(c.clientWidth*r),H=Math.round(c.clientHeight*r);if(!W)return;if(c.width!=W||c.height!=H){c.width=W;c.height=H}g.viewport(0,0,W,H);g.uniform1f(p.u('n'),M.nino);g.uniform1f(p.u('app'),M.app);g.drawArrays(g.TRIANGLES,0,3);}}
+uniform sampler2D base,lettres,cN,cE,fN,fE,terre;uniform float n,app,px;
+// masses d'eau (distances signées tirées des deux exports, en px du fond) : la forme normale se résorbe pendant que la forme El Niño naît ;
+// l'eau chaude s'avance d'ouest en est (front x, arrondi) ; l'eau froide glisse de sa forme normale à sa forme El Niño.
+// Rendu : une teinte par masse, dégradé léger du bord (pâle) vers le cœur, bords fondus ; seul le contour extérieur des exports sert.
+float dist(float e){float s=(e*255.-128.)/127.;return sign(s)*1000.*s*s;}
+float smax(float a,float b,float r){float h=clamp(.5+.5*(a-b)/r,0.,1.);return mix(b,a,h)+r*h*(1.-h);}
+float chaud(float a,float b){float x=uv.x*1400.,f=mix(300.,1500.,smoothstep(.02,.9,n));return min(dist(a)+smoothstep(.35,1.,n)*130.,smax(dist(b),x-f,90.));}
+float froid(float a,float b){return mix(dist(a),dist(b),smoothstep(.1,.9,n));}
+void main(){vec2 t=vec2(uv.x,1.-uv.y);vec3 b=texture(base,t).rgb;
+ float dc=chaud(texture(cN,t).r,texture(cE,t).r),df=froid(texture(fN,t).r,texture(fE,t).r);
+ // bord fondu, puis dégradé vers le cœur de la masse
+ float ac=1.-smoothstep(-28.,28.,dc),af=1.-smoothstep(-28.,28.,df),gc=smoothstep(-4.,-46.,dc),gf=smoothstep(-4.,-46.,df);
+ vec3 z=vec3(194,224,254)/255.;
+ z=mix(z,mix(vec3(246,206,196),vec3(228,142,122),gc)/255.,ac);z=mix(z,mix(vec3(176,212,240),vec3(104,164,212),gf)/255.,af);
+ // posé sur le fond sans masses : traits et pointillés gardés (multiplication), voile blanc des bords gardé, pas sur les terres
+ vec3 zc=mix(z*min(b/(vec3(194,224,254)/255.),vec3(1)),vec3(1),clamp((b.r*255.-196.)/59.,0.,1.));
+ vec3 col=mix(b,zc,max(ac,af)*(1.-texture(terre,t).r));
+ vec2 tb=(t*vec2(1400,1650)-vec2(636,614))/vec2(256,100);
+ if(tb.x>0.&&tb.x<1.&&tb.y>0.&&tb.y<1.){vec2 l=texture(lettres,tb).rg;col=mix(col,vec3(26)/255.,max(l.r*(1.-smoothstep(0.,.1,n)),l.g*smoothstep(.9,1.,n)));}
+ sortie=vec4(mix(b,col,app),1.);}`);
+ const im=await Promise.all([D.miller,D.masses.lettres,D.masses['chaud-normale'],D.masses['chaud-el-nino'],D.masses['froid-normale'],D.masses['froid-el-nino'],D.masses.terre].map(charge));im.forEach((x,i)=>tex(g,i,x));['base','lettres','cN','cE','fN','fE','terre'].forEach((k,i)=>g.uniform1i(p.u(k),i));
+ rendreM=()=>{const r=Math.min(2,devicePixelRatio||1),W=Math.round(c.clientWidth*r),H=Math.round(c.clientHeight*r);if(!W)return;if(c.width!=W||c.height!=H){c.width=W;c.height=H}g.viewport(0,0,W,H);g.uniform1f(p.u('n'),M.nino);g.uniform1f(p.u('app'),M.app);g.uniform1f(p.u('px'),r);g.drawArrays(g.TRIANGLES,0,3);}}
 // vents schématiques : files de quatre flèches fixes (tracé de SVG/Plan de travail 6.svg) qui s'allument l'une après l'autre dans le sens du mouvement
 const cv=$('#vents'),vx=cv.getContext('2d');let tV=0;
 function tailleV(){const r=devicePixelRatio||1;cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);vents(0)}
 // repère du modèle ramené à la pointe (9,15 ; 48,7) ; sens 1 = vers l'est. Tête et tige : un seul contour
 // chaque flèche est dessinée une fois dans une petite image, puis posée avec sa transparence
 const images={};
-function imageFleche(u,r,sens){const id=sens+':'+(u*r).toFixed(3);if(images[id])return images[id];const n=Object.keys(images);if(n.length>24)for(const k of n)delete images[k];
+function imageFleche(u,r,sens,coul){const id=coul+sens+':'+(u*r).toFixed(3);if(images[id])return images[id];const n=Object.keys(images);if(n.length>24)for(const k of n)delete images[k];
  const s=u*r,m=8*s+2,c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.ceil(LF*s+2*m);c.height=Math.ceil(40*s+2*m);const ox=sens>0?LF*s+m:m,oy=c.height/2;
- x.setTransform(s,0,0,s,ox,oy);x.lineCap=x.lineJoin='round';x.lineWidth=Math.max(1.75,.7/u);fleche(x,sens);return images[id]={c,ox,oy}}
-function fleche(c,sens){const X=x=>-sens*(x-9.15),Y=y=>y-48.7,P=(f,l)=>l.forEach(([x,y],i)=>f[i?'lineTo':'moveTo'](X(x),Y(y))),tige=new Path2D,tete=new Path2D,tout=new Path2D;
+ x.setTransform(s,0,0,s,ox,oy);x.lineCap=x.lineJoin='round';x.lineWidth=Math.max(1.75,.7/u);fleche(x,sens,coul);return images[id]={c,ox,oy}}
+function fleche(c,sens,coul){const X=x=>-sens*(x-9.15),Y=y=>y-48.7,P=(f,l)=>l.forEach(([x,y],i)=>f[i?'lineTo':'moveTo'](X(x),Y(y))),tige=new Path2D,tete=new Path2D,tout=new Path2D;
  const pointe=f=>{f.lineTo(X(27.7),Y(39.01));f.lineTo(X(27.8),Y(33.63));f.bezierCurveTo(X(27.8),Y(33.63),X(20.11),Y(43.68),X(10.55),Y(48.02));f.lineTo(X(9.31),Y(48.4));f.bezierCurveTo(X(20.04),Y(53.58),X(26.74),Y(64.37),X(26.74),Y(64.37));f.lineTo(X(27.01),Y(58.99))};
  P(tige,[[204.55,49.9],[26.49,40.1],[26.16,59.06],[204.55,53.71]]);tige.closePath();tete.moveTo(X(27.64),Y(40.16));pointe(tete);tete.closePath();
  tout.moveTo(X(204.55),Y(49.9));tout.lineTo(X(27.64),Y(40.16));pointe(tout);tout.lineTo(X(204.55),Y(53.71));tout.closePath();
- c.fillStyle=c.strokeStyle='#1a1a1a';for(const[f,dy]of[[tige,4],[tete,3]]){c.save();c.translate(-1,dy);c.fill(f);c.stroke(f);c.restore()}c.fillStyle='#fff';c.strokeStyle='#000';c.fill(tout);c.stroke(tout)}
+ c.fillStyle=c.strokeStyle='#1a1a1a';for(const[f,dy]of[[tige,4],[tete,3]]){c.save();c.translate(-1,dy);c.fill(f);c.stroke(f);c.restore()}c.fillStyle=coul||'#fff';c.strokeStyle='#000';c.fill(tout);c.stroke(tout)}
 // apparition, disparition, décalage entre deux flèches, reprise de la file (secondes)
 const LF=195.4,FON=.7,FOF=.62,DEC=.39,REP=1.7;
 const eclat=t=>{let o=0;for(let x=((t%REP)+REP)%REP;x<FON+FOF;x+=REP)o=Math.max(o,x<FON?lisse(x/FON):lisse(1-(x-FON)/FOF));return o};
 // n° de la flèche = ordre d'allumage ; milieu de la file en longitude, latitude ; taille ; sens 1 = vers l'est ; a = présence
-function rang(pas,w,hh,r,l,f,taille,sens,a){if(a<.01)return;const NF=w<450?3:4,u=w/1400*(NF==3?1.12:.84)*taille,L=(LF+10)*u;
+function rang(pas,w,hh,r,l,f,taille,sens,a,coul,NF=w<450?3:4){if(a<.01)return;const u=w/1400*(w<450?1.12:.84)*taille,L=(LF+10)*u;
  for(let i=0;i<NF;i++){const o=a*M.app*(pas?eclat(tV/60-i*DEC):1);if(o<.004)continue;
-  const im=imageFleche(u,r,sens);vx.globalAlpha=o;vx.drawImage(im.c,r*(pX(l)*w+sens*L*(i-(NF-1)/2)+sens*LF/2*u)-im.ox,r*pY(f)*hh-im.oy)}
+  const im=imageFleche(u,r,sens,coul);vx.globalAlpha=o;vx.drawImage(im.c,r*(pX(l)*w+sens*L*(i-(NF-1)/2)+sens*LF/2*u)-im.ox,r*pY(f)*hh-im.oy)}
  vx.globalAlpha=1}
-function legendeV(t,w,hh,r,l,f,a){if(a<.01)return;vx.setTransform(r,0,0,r,0,0);const s=Math.max(11,Math.min(15,w*.024));vx.font=`600 ${s}px ${getComputedStyle(cv).fontFamily}`;vx.textAlign='center';vx.textBaseline='alphabetic';vx.lineJoin='round';vx.globalAlpha=a*M.app;vx.strokeStyle='rgba(255,255,255,.85)';vx.lineWidth=s*.3;vx.strokeText(t,pX(l)*w,pY(f)*hh);vx.fillStyle='#1a1a1a';vx.fillText(t,pX(l)*w,pY(f)*hh);vx.globalAlpha=1;vx.setTransform(1,0,0,1,0,0)}
-function vents(pas){const r=devicePixelRatio||1,w=cv.clientWidth,hh=cv.clientHeight,n=M.nino;tV+=pas;vx.setTransform(1,0,0,1,0,0);vx.clearRect(0,0,cv.width,cv.height);if(!w||M.app<=0)return;
+// courants marins : flèches colorées, immobiles et toutes identiques (même tracé, même taille) ; vents : flèches blanches animées
+// Humboldt : une flèche, du Chili vers le Pérou (milieu en longitude, latitude ; inclinaison en degrés par rapport au nord, vers l'est)
+const EAU='#33a7bd',CHAUD='#bd4a33',HUM=[281,-35.5,7];
+function humboldt(w,hh,r,a){if(a<.01)return;const u=w/1400*(w<450?1.12:.84),im=imageFleche(u,r,1,EAU);
+ vx.save();vx.globalAlpha=a*M.app;vx.translate(r*pX(HUM[0])*w,r*pY(HUM[1])*hh);vx.rotate((HUM[2]-90)*rad);vx.drawImage(im.c,r*LF*u/2-im.ox,-im.oy);vx.restore()}
+// noms des courants au survol : un bouton transparent sur chaque flèche (ou file de flèches) ; M.ouvert = infobulles disponibles
+const COUR=(()=>{const boite=document.createElement('div'),bulle=document.createElement('div');boite.className='courants';bulle.className='bulle';bulle.setAttribute('role','status');let ouvert=null,minuteur=0,cle='';
+ const fermer=()=>{clearTimeout(minuteur);ouvert=null;bulle.style.display='none'};
+ const caler=()=>{if(!ouvert)return;const p=ouvert,W=cv.clientWidth,w=bulle.offsetWidth,h=bulle.offsetHeight,haut=p.y-p.h/2-h-4;bulle.style.transform=`translate(${Math.max(4,Math.min(W-w-4,p.x-w/2)).toFixed(1)}px,${(haut<4?p.y+p.h/2+4:haut).toFixed(1)}px)`};
+ const ouvrir=p=>{clearTimeout(minuteur);ouvert=p;bulle.textContent=p.nom;bulle.style.display='block';caler()};
+ const ps=['Déplacement du courant chaud','Courant de Humboldt'].map(nom=>{const b=document.createElement('button'),p={nom,b};b.type='button';b.setAttribute('aria-label',nom);
+  b.onpointerenter=e=>{if(e.pointerType!='touch')ouvrir(p)};b.onpointerleave=e=>{if(e.pointerType!='touch')fermer()};b.onfocus=()=>{if(b.matches(':focus-visible'))ouvrir(p)};b.onblur=fermer;
+  b.onclick=()=>{ouvrir(p);if(matchMedia('(hover:none)').matches)minuteur=setTimeout(fermer,4000)};boite.append(b);return p});
+ boite.append(bulle);$('#miller').append(boite);document.addEventListener('pointerdown',e=>{if(!boite.contains(e.target))fermer()});
+ return(w,hh,chaud,froid)=>{const c=[w,hh,chaud,froid].join();if(c==cle)return;cle=c;boite.classList.toggle('vif',chaud||froid);const u=w/1400*(w<450?1.12:.84);
+  [[chaud,203,-15.5,2*(LF+10)*u,36],[froid,HUM[0],HUM[1],40,LF*u+10]].forEach(([v,l,f,L,H],i)=>{const p=ps[i];p.x=pX(l)*w;p.y=pY(f)*hh;p.h=H;Object.assign(p.b.style,{display:v?'block':'none',left:p.x-L/2+'px',top:p.y-H/2+'px',width:L+'px',height:H+'px'});if(!v&&ouvert==p)fermer()});caler()}})();
+function vents(pas){const r=devicePixelRatio||1,w=cv.clientWidth,hh=cv.clientHeight,n=M.nino;tV+=pas;vx.setTransform(1,0,0,1,0,0);vx.clearRect(0,0,cv.width,cv.height);const ok=M.ouvert!==0&&M.app>.9;COUR(w,hh,ok&&n>.9,ok);if(!w||M.app<=0)return;
  rang(pas,w,hh,r,209+20*n,9+6.5*n,1-.42*n,-1,1);                 // alizés, deux fois plus petits pendant El Niño
- rang(pas,w,hh,r,203,-15.5,1,1,lisse(Math.max(0,n*2-1)));        // El Niño : l'eau chaude part vers l'est
- legendeV('Alizés',w,hh,r,209+20*n,14+5*n,Math.max(0,1-2*n));legendeV('Alizés affaiblis',w,hh,r,209+20*n,14+5*n,Math.max(0,2*n-1))}
+ humboldt(w,hh,r,1);
+ rang(0,w,hh,r,203,-15.5,1,1,lisse(Math.max(0,n*2-1)),CHAUD,2);        // El Niño : l'eau chaude part vers l'est
+}
 
 // --- mise en page
 const scene = $('.vn-scene'), leg = $('.vn-leg'), plans = {d: $('#dessin'), g: $('#glob'), m: $('#miller')};
@@ -174,8 +212,8 @@ function dimensionner() {
   // la barre d'adresse des mobiles fait varier la hauteur : on ne redimensionne que pour un vrai changement
   if (l === lCol && Math.abs(h - hFen) < 130) return;
   lCol = l; hFen = h;
-  const w = Math.round(Math.min(l, (h * 0.9 - 54) * 1400 / 1650));
-  module.style.setProperty('--vn-w', w + 'px'); module.style.setProperty('--vn-h', Math.round(w * 1650 / 1400 + 54) + 'px');
+  const w = Math.round(Math.min(l, (h * 0.9 - LEGENDE) * 1400 / 1650));
+  module.style.setProperty('--vn-w', w + 'px'); module.style.setProperty('--vn-h', Math.round(w * 1650 / 1400 + LEGENDE) + 'px');
   dessinerGlobe(); rendreM(); tailleV(); applique = -1;
 }
 // --- avancement : un passage déclenche l'étape suivante en arrivant devant l'image ; la transition se déroule ensuite seule (retour en remontant)
@@ -210,14 +248,14 @@ function poser(T) {
   } else if (i === 3) {          // la carte s'enroule, le globe se tourne vers les Amériques, les zones apparaissent
     const c = bt(p, 0.55, 0.9);
     app = 1 - bt(p, 0, 0.15); nino = 1; G.m = 1 - bt(p, 0.15, 0.65); G.lat = latG * c; G.zoom = 1 + (zoomG - 1) * c; G.lon = C0 + court(C0, lonG) * c; G.zones = bt(p, 0.65, 1);
-  } else { G.lat = latG; G.zoom = zoomG; G.zones = 1 - lisse(p); G.pic = bt(p, 0.5, 1); } // super El Niño : pictos des conséquences déjà connues (02_donnees/consequences-super-el-nino.csv)
+  } else { G.lat = latG; G.zoom = zoomG; G.zones = 1; G.pic = bt(p, 0.5, 1); } // super El Niño : pictos des conséquences déjà connues, par-dessus les zones attendues (02_donnees/consequences-super-el-nino.csv)
   M.app = app; M.nino = nino;
   const mil = G.m >= 1;
   plans.m.style.visibility = mil ? 'visible' : 'hidden'; plans.g.style.visibility = mil || dessin >= 1 ? 'hidden' : 'visible';
   plans.d.style.visibility = dessin > 0 ? 'visible' : 'hidden'; plans.d.style.opacity = dessin;
   if (mil) rendreM(); else dessinerGlobe();
   const e = Math.round(T);
-  if (e !== etapeLeg) { etapeLeg = e; leg.innerHTML = e === 5 ? '<span>' + dessinPicto(G.forme) + 'Conséquence déjà connue</span>' : LEG[e]; }
+  if (e !== etapeLeg) { etapeLeg = e; leg.innerHTML = e === 5 ? L1 + '<span>' + dessinPicto(G.forme) + 'Conséquence déjà connue</span>' : LEG[e]; }
 }
 const toile = $('#globe'), conseil = $('#aide'); toile.setAttribute('role', 'img');
 toile.setAttribute('aria-label', 'Globe interactif : conséquences d’El Niño. Flèches du clavier pour le faire tourner.'); toile.tabIndex = -1;
@@ -252,10 +290,13 @@ function image(t) {
   scene.style.opacity = 1 - dim * (1 - REG.discret); scene.style.filter = dim > 0.01 ? 'grayscale(' + (dim * REG.gris).toFixed(3) + ')' : 'none';
   leg.style.opacity = Math.max(0, 1 - dim * 1.5) * (Math.abs(T - Math.round(T)) < 0.3 ? 1 : 0);
   const prise = T >= 4 && dim < 0.5 ? 1 : 0;
+  const lisible = T >= 2 && T <= 3 && dim < 0.5 ? 1 : 0;   // infobulles des courants marins, carte nette
+  if (lisible !== M.ouvert) { M.ouvert = lisible; vents(0); }
   if (prise !== etape) {
     etape = prise; G.placer(); module.classList.toggle('vn-libre', !!prise); toile.tabIndex = prise ? 0 : -1;
-    if (prise) fond.removeAttribute('aria-hidden'); else fond.setAttribute('aria-hidden', 'true');
   }
+  const cache = !prise && !lisible;
+  if (cache !== fond.hasAttribute('aria-hidden')) { if (cache) fond.setAttribute('aria-hidden', 'true'); else fond.removeAttribute('aria-hidden'); }
   conseil.style.opacity = prise && !touche ? 1 : 0;
   if (M.app > 0) vents(tourne ? Math.min(3, dt * 60) : 0);
   if (visible) requestAnimationFrame(image);
