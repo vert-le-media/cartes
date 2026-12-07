@@ -34,7 +34,7 @@ $('#dessin img').src = D.globe; $('#fondm').src = D.miller;
 function gl2(c){return c.getContext('webgl2',{premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true})}
 function prog(gl,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,`#version 300 es
 in vec2 a;out vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0,1);}`],[gl.FRAGMENT_SHADER,`#version 300 es
-precision highp float;in vec2 uv;out vec4 sortie;`+fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(h);gl.attachShader(p,h)}
+precision highp float;precision highp sampler2D;in vec2 uv;out vec4 sortie;`+fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(h);gl.attachShader(p,h)}
  gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  const u={};return{u:n=>u[n]||(u[n]=gl.getUniformLocation(p,n))}}
 function tex(gl,n,src,w,h,fmt,rep){gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
@@ -60,8 +60,9 @@ function pictos(c){const boite=$('#pictos'),bulle=document.createElement('div');
  return placer}
 const G={lon:0,lat:10,k:.5,m:0,zoom:1,dec:0,zones:0,sais:[0,0,1,0],tourne:0,vl:0,vf:0,base:null,actif:0,ret:null,libre:0,pic:0,forme:'losange',fige:0};let gl,pg,dessinerGlobe=()=>{};
 async function globe(){const c=$('#globe');gl=gl2(c);if(!gl)return false;pg=prog(gl,`
-uniform sampler2D terres,relief,zones,carte;uniform vec2 res;uniform float R,lon,lat,z,dec,dp,k0,m;uniform vec4 sais;
-float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+uniform sampler2D terres,relief,zones,carte;uniform vec2 res;uniform float R,lon,lat,z,dec,dp,k0,m;uniform vec4 sais;uniform int dbg;
+// bruit sans sinus (le sinus de grands nombres est imprécis sur les puces de téléphone)
+float h(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float bruit(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 const float PI=3.14159265;
 float myr(float f){return 1.25*log(tan(PI/4.+.4*f));}
@@ -90,7 +91,7 @@ void main(){vec2 px=(uv-.5)*res;px.y-=dec;vec2 q=px/R;float rr=length(q),rp=rr*R
  // pente de la distance : quatre lectures autour du point (plus lisse que dFdx(sd), constant par blocs de 2 × 2 pixels)
  vec2 jx=dFdx(t),jy=dFdy(t);jx.x-=floor(jx.x+.5);jy.x-=floor(jy.x+.5);vec2 px1=vec2(1.,0.)/2048.,py1=vec2(0.,1.)/1024.;
  vec2 gt=vec2(textureLod(terres,t+px1,0.).r-textureLod(terres,t-px1,0.).r,textureLod(terres,t+py1,0.).r-textureLod(terres,t-py1,0.).r)*255./127.*500.*vec2(1024.,512.);
- vec2 gr=vec2(dot(gt,jx),dot(gt,jy));float g=clamp(length(gr),.5,400.),d=sd/g/dp;
+ vec2 gr=vec2(dot(gt,jx),dot(gt,jy));if(any(isnan(gr))||any(isinf(gr)))gr=vec2(0);float g=clamp(length(gr),.5,400.),d=sd/g/dp;if(isnan(d)||isinf(d))d=sd;
  d+=(bruit(gl_FragCoord.xy/dp*.22)-.5)*.2;
  float terre=smoothstep(-.5,.5,d*dp),pa=smoothstep(.1,.75,m);
  vec2 so=q-vec2(-.35,.35);float om=smoothstep(.35,1.25,length(so)+.12*(bruit(q*5.)-.5))*(1.-smoothstep(0.,.6,m));
@@ -113,11 +114,14 @@ void main(){vec2 px=(uv-.5)*res;px.y-=dec;vec2 q=px/R;float rr=length(q),rp=rr*R
  float tb=smoothstep(-.6,.6,1.6*dp-db);col=mix(col,vec3(.08),tb);
  col=mix(col,vec3(1),smoothstep(-.6,.6,-1.4*dp-db));
  if(m>0.)col=mix(col,texture(carte,vec2(uv.x,1.-uv.y)).rgb,smoothstep(.97,1.,m));
- sortie=vec4(col,1);}`);
+ sortie=vec4(col,1);
+ // diagnostic (page diag) : 1 = texture des terres, 2 = terre/mer, 3 = pente, 4 = relief, 5 = zones
+ if(dbg==1)sortie=vec4(vec3(textureLod(terres,t,0.).r),1);if(dbg==2)sortie=vec4(sd>0.?vec3(1,.8,.6):vec3(.3,.5,1),1);if(dbg==3)sortie=vec4(vec3(clamp(g/60.,0.,1.)),1);
+ if(dbg==4)sortie=vec4(vec3(textureLod(relief,t,0.).r),1);if(dbg==5)sortie=vec4(texture(zones,t).rgb,1);}`);
  const[a,b,ca]=await Promise.all([charge(D.terres),charge(D.relief),charge(D.miller)]);tex(gl,3,ca);tex(gl,0,a,0,0,0,1);tex(gl,1,b,0,0,0,1);tex(gl,2,u8(D.zones),360,180,'rgba',1);
  ['terres','relief','zones','carte'].forEach((n,i)=>gl.uniform1i(pg.u(n),i));let prevu=0;
  const rendre=()=>{prevu=0;const r=Math.min(2.5,devicePixelRatio||1),W=Math.round(c.clientWidth*r),H=Math.round(c.clientHeight*r);if(!W)return;if(c.width!=W||c.height!=H){c.width=W;c.height=H}gl.viewport(0,0,W,H);
-  gl.uniform2f(pg.u('res'),W,H);gl.uniform1f(pg.u('m'),G.m);gl.uniform1f(pg.u('R'),W/2.24*G.zoom*(1-G.m)+W*354.816/1400*G.m);gl.uniform1f(pg.u('k0'),G.k);gl.uniform1f(pg.u('lon'),G.lon*rad);gl.uniform1f(pg.u('lat'),G.lat*rad);gl.uniform1f(pg.u('z'),G.zones);gl.uniform1f(pg.u('dec'),(G.dec*(1-G.m)+1.5/1650*G.m)*H);gl.uniform1f(pg.u('dp'),W/562);gl.uniform4fv(pg.u('sais'),G.sais);gl.drawArrays(gl.TRIANGLES,0,3);G.placer()};G.placer=pictos(c);
+  gl.uniform2f(pg.u('res'),W,H);gl.uniform1f(pg.u('m'),G.m);gl.uniform1f(pg.u('R'),W/2.24*G.zoom*(1-G.m)+W*354.816/1400*G.m);gl.uniform1f(pg.u('k0'),G.k);gl.uniform1f(pg.u('lon'),G.lon*rad);gl.uniform1f(pg.u('lat'),G.lat*rad);gl.uniform1f(pg.u('z'),G.zones);gl.uniform1f(pg.u('dec'),(G.dec*(1-G.m)+1.5/1650*G.m)*H);gl.uniform1f(pg.u('dp'),W/562);gl.uniform1i(pg.u('dbg'),G.dbg|0);gl.uniform4fv(pg.u('sais'),G.sais);gl.drawArrays(gl.TRIANGLES,0,3);G.placer()};G.placer=pictos(c);
  dessinerGlobe=()=>{if(!prevu){prevu=1;requestAnimationFrame(rendre)}};rendre();
  // glisser, inertie, pincer pour zoomer (comme le globe des jets) ; à la souris on tourne dans les deux sens
  const pts=new Map;let ecart=0,tp=0;const deg=()=>57.3/(c.clientWidth/2.24*G.zoom),bl=f=>Math.max(-65,Math.min(65,f)),span=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
