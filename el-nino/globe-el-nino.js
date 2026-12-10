@@ -14,7 +14,7 @@ const src = document.currentScript && document.currentScript.src, BASE = src ? s
 const LEGENDE = 96;   // hauteur réservée à la légende (= .vn-leg dans le css)
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const L2 = '<span><i class="trame chaude"></i>Eau chaude</span><span><i class="trame froide"></i>Eau froide</span>';
-const L1 = '<div class="grille"><b>Effets habituels d’El Niño sur le climat</b><span>déc.-fév.</span><span>1 fois sur 2 environ</span><span>plus de 6 fois sur 10</span><span>Plus sec</span><i style="background:#de8c70"></i><i style="background:#a02d14"></i><span>Plus humide</span><i style="background:#68b2cf"></i><i style="background:#23708f"></i></div>';
+const L1 = '<div class="grille"><b>Effets habituels d’El Niño sur le climat</b><span></span><span>1 fois sur 2 environ</span><span>plus de 6 fois sur 10</span><span>Plus sec</span><i style="background:#de8c70"></i><i style="background:#a02d14"></i><span>Plus humide</span><i style="background:#68b2cf"></i><i style="background:#23708f"></i></div>';
 // étapes : 0 azimutale, 1 globe vide, 2 Miller normale, 3 Miller El Niño, 4 globe des conséquences, 5 globe du super El Niño (zones + pictos)
 const LEG = ['', '', L2, L2, L1, ''];
 // étape 6 : légende en deux blocs séparés, effets habituels d'El Niño (zones) / super El Niño actuel (pictos) ;
@@ -50,10 +50,10 @@ const charge=s=>new Promise((o,n)=>{const i=new Image;i.onload=()=>o(i);i.onerro
 // pictos des conséquences déjà connues : carré (SVG/Plan de travail 7) ou losange (8), même symbole tourné
 const dessinPicto=f=>`<svg viewBox="-2.2 -2.2 9.65 9.65" aria-hidden="true"><g transform="rotate(${f=='carre'?90:135} 2.625 2.625)"><path d="M.71.71h5.25v5.25H.71z" fill="#1d1d1b" opacity=".25" style="mix-blend-mode:multiply"/><path d="M0 0h5.25v5.25H0z" fill="#fff"/><path d="M.5.5h4.25v4.25H.5z"/></g></svg>`;
 // bulle d'un lieu : nom, étiquettes d'effets (couleurs de la légende : plus sec / plus humide ; gris = prévision ou alerte), texte avec **gras**
-const ETIQ={sec:'#a02d14',humide:'#23708f',alerte:'#6b6b6b'};
+const ETIQ={sec:'#a02d14',humide:'#23708f',alerte:'#5f6b6d'};
 function contenuBulle(p){const f=document.createDocumentFragment(),el=(t,c,x)=>{const e=document.createElement(t);e.className=c;if(x!=null)e.textContent=x;return e};
- f.append(el('div','b-nom',p.nom));
- if(p.l.effets){const e=el('div','b-etiq');for(const s of p.l.effets.split(';')){const[k,n]=s.split(':'),i=el('span','b-tag',n);i.style.background=ETIQ[k]||'#6b6b6b';e.append(i)}f.append(e)}
+ const t0=el('div','b-nom');t0.innerHTML=dessinPicto(G.forme);t0.append(p.nom);f.append(t0);
+ if(p.l.effets){const e=el('div','b-etiq');for(const s of p.l.effets.split(';')){const[k,n]=s.split(':'),i=el('span','b-tag',n);i.style.setProperty('--c',ETIQ[k]||'#5f6b6d');e.append(i)}f.append(e)}
  if(p.l.texte){const t=el('div','b-texte');p.l.texte.split('**').forEach((s,i)=>t.append(i%2?el('strong','',s):s));f.append(t)}
  return f}
 function pictos(c){const boite=$('#pictos'),bulle=document.createElement('div');bulle.className='bulle';bulle.setAttribute('role','status');let ouvert=null,minuteur=0;
