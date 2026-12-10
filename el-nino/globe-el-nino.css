@@ -24,7 +24,8 @@
 .vert-globe-nino .vn-leg .grille b{grid-column:1/-1;font-weight:600}.vert-globe-nino .vn-leg .grille i{margin:0}.vert-globe-nino .vn-leg .grille span{text-align:center}.vert-globe-nino .vn-leg .grille span:nth-of-type(n+4){justify-self:start;text-align:left}
 .vert-globe-nino .vn-leg .trame.chaude{background:linear-gradient(90deg,#f6cec4,#e48e7a)}.vert-globe-nino .vn-leg .trame.froide{background:linear-gradient(90deg,#b0d4f0,#68a4d4)}
 .vert-globe-nino .vn-textes{position:relative;z-index:1;}
-.vert-globe-nino.vn-actif .vn-textes{padding:20vh 0 calc(var(--vn-h) + 30vh);pointer-events:none;}
+/* marge haute : l'azimutale se voit seule avant l'arrivée du premier texte */
+.vert-globe-nino.vn-actif .vn-textes{padding:45vh 0 calc(var(--vn-h) + 30vh);pointer-events:none;}
 .vert-globe-nino .vn-passage{pointer-events:auto;}
 .vert-globe-nino.vn-actif .vn-passage+.vn-passage{margin-top:calc(var(--vn-h) + 40vh);}
 .vert-globe-nino.vn-actif .vn-passage{text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 14px #fff;}
