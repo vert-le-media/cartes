@@ -7,16 +7,21 @@ const REG = {
   tour: 85,         // durée d'un tour complet du globe, en secondes
   discret: 0.28,    // présence de l'image derrière le texte (1 = pleine)
   gris: 1,          // part de gris derrière le texte (1 = noir et blanc)
-  declenche: [0.1, 0.42, 0.42, 0.42, 0.42],  // pour chaque texte : part de son trajet devant l'image à laquelle la transition part (0 = il entre, 1 = il est sorti)
+  declenche: [0.1, 0.42, 0.42, 0.42, 0.42, 2],  // pour chaque texte (le 6e, fin de l'article, ne déclenche rien : le globe final reste en fond) : part de son trajet devant l'image à laquelle la transition part (0 = il entre, 1 = il est sorti)
   durees: [3.2, 5, 4, 4.2, 1.8]  // durée de chaque transition, en secondes : azimutale-globe, globe-Miller, normale-El Niño, Miller-globe, conséquences-super El Niño
 };
 const src = document.currentScript && document.currentScript.src, BASE = src ? src.replace(/[^\/]*$/, '') : '';
 const LEGENDE = 96;   // hauteur réservée à la légende (= .vn-leg dans le css)
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const L2 = '<span><i class="trame chaude"></i>Eau chaude</span><span><i class="trame froide"></i>Eau froide</span>';
-const L1 = '<div class="grille"><b>Pendant les El Niño passés (déc.-fév.)</b><span></span><span>1 fois sur 2 environ</span><span>plus de 6 fois sur 10</span><span>Plus sec</span><i style="background:#de8c70"></i><i style="background:#a02d14"></i><span>Plus humide</span><i style="background:#68b2cf"></i><i style="background:#23708f"></i></div>';
+const L1 = '<div class="grille"><b>Effets habituels d’El Niño sur le climat</b><span>déc.-fév.</span><span>1 fois sur 2 environ</span><span>plus de 6 fois sur 10</span><span>Plus sec</span><i style="background:#de8c70"></i><i style="background:#a02d14"></i><span>Plus humide</span><i style="background:#68b2cf"></i><i style="background:#23708f"></i></div>';
 // étapes : 0 azimutale, 1 globe vide, 2 Miller normale, 3 Miller El Niño, 4 globe des conséquences, 5 globe du super El Niño (zones + pictos)
 const LEG = ['', '', L2, L2, L1, ''];
+// étape 6 : légende en deux blocs séparés, effets habituels d'El Niño (zones) / super El Niño actuel (pictos) ;
+// chaque couche s'active et se désactive depuis la légende (cases à cocher sur les titres) ; tout se rallume en quittant l'étape
+const voir = {z: true, p: true}; let kz = 1, kp = 1;
+const L6 = picto => L1.replace(/<b>(.*?)<\/b>/, '<button type="button" class="vn-bascule" data-b="z" aria-pressed="true"><b>$1</b></button>') +
+  '<div class="vn-actuel"><button type="button" class="vn-bascule" data-b="p" aria-pressed="true"><b>Super El Niño actuel</b><span>' + picto + 'retombées déjà constatées</span></button></div>';
 const HTML = '<div class="vn-scene">' +
   '<div class="vn-plan vn-miller"><img class="vn-fondm" decoding="sync" alt=""><canvas class="vn-champ"></canvas><canvas class="vn-vents"></canvas>' +
   '' +
@@ -44,12 +49,19 @@ const charge=s=>new Promise((o,n)=>{const i=new Image;i.onload=()=>o(i);i.onerro
 // --- globe : famille azimutale r = sin(k·c). k = 0,5 : azimutale équivalente, globe entier (le dessin) ; k = 1 : orthographique (la sphère)
 // pictos des conséquences déjà connues : carré (SVG/Plan de travail 7) ou losange (8), même symbole tourné
 const dessinPicto=f=>`<svg viewBox="-2.2 -2.2 9.65 9.65" aria-hidden="true"><g transform="rotate(${f=='carre'?90:135} 2.625 2.625)"><path d="M.71.71h5.25v5.25H.71z" fill="#1d1d1b" opacity=".25" style="mix-blend-mode:multiply"/><path d="M0 0h5.25v5.25H0z" fill="#fff"/><path d="M.5.5h4.25v4.25H.5z"/></g></svg>`;
+// bulle d'un lieu : nom, étiquettes d'effets (couleurs de la légende : plus sec / plus humide ; gris = prévision ou alerte), texte avec **gras**
+const ETIQ={sec:'#a02d14',humide:'#23708f',alerte:'#6b6b6b'};
+function contenuBulle(p){const f=document.createDocumentFragment(),el=(t,c,x)=>{const e=document.createElement(t);e.className=c;if(x!=null)e.textContent=x;return e};
+ f.append(el('div','b-nom',p.nom));
+ if(p.l.effets){const e=el('div','b-etiq');for(const s of p.l.effets.split(';')){const[k,n]=s.split(':'),i=el('span','b-tag',n);i.style.background=ETIQ[k]||'#6b6b6b';e.append(i)}f.append(e)}
+ if(p.l.texte){const t=el('div','b-texte');p.l.texte.split('**').forEach((s,i)=>t.append(i%2?el('strong','',s):s));f.append(t)}
+ return f}
 function pictos(c){const boite=$('#pictos'),bulle=document.createElement('div');bulle.className='bulle';bulle.setAttribute('role','status');let ouvert=null,minuteur=0;
  const fermer=()=>{clearTimeout(minuteur);if(!ouvert)return;ouvert=null;G.fige=0;if(G.actif)G.actif=performance.now();bulle.style.display='none'};
- const ouvrir=p=>{clearTimeout(minuteur);ouvert=p;G.fige=1;bulle.textContent=p.nom;bulle.style.display='block';placer()};
+ const ouvrir=p=>{clearTimeout(minuteur);ouvert=p;G.fige=1;bulle.replaceChildren(contenuBulle(p));bulle.style.display='block';placer()};
  const ps=D.lieux.map(l=>{const b=document.createElement('button'),p={l,b,nom:l.pays+(l.lieu?` (${l.lieu})`:'')};b.type='button';b.setAttribute('aria-label',p.nom);b.innerHTML=dessinPicto(G.forme);
   b.onpointerenter=e=>{if(e.pointerType!='touch')ouvrir(p)};b.onpointerleave=e=>{if(e.pointerType!='touch')fermer()};b.onfocus=()=>{if(b.matches(':focus-visible'))ouvrir(p)};b.onblur=fermer;
-  b.onclick=()=>{ouvrir(p);aide('');if(matchMedia('(hover:none)').matches)minuteur=setTimeout(fermer,4000)};return p});
+  b.onclick=()=>{ouvrir(p);aide('');if(matchMedia('(hover:none)').matches)minuteur=setTimeout(fermer,Math.max(4000,(p.l.texte||'').replace(/\*/g,'').length*70))};return p});
  boite.replaceChildren(...ps.map(p=>p.b),bulle);c.addEventListener('pointerdown',fermer);
  function placer(){const W=c.clientWidth,H=c.clientHeight,R=W/2.24*G.zoom,o=G.k>.99&&G.m<=0?G.pic:0,sl=Math.sin(G.lat*rad),cl=Math.cos(G.lat*rad);boite.classList.toggle('vif',o>.5&&etape==1);if(o<.02)fermer();
   for(const p of ps){const f=p.l.lat*rad,d=(p.l.lon-G.lon)*rad,x=Math.cos(f)*Math.sin(d),a=Math.cos(f)*Math.cos(d),y=Math.sin(f)*cl-a*sl,z=Math.sin(f)*sl+a*cl,vu=o*Math.max(0,Math.min(1,(z-.03)/.07)),e=Math.sqrt(G.zoom);
@@ -172,7 +184,10 @@ function tailleV(){const r=devicePixelRatio||1;cv.width=Math.round(cv.clientWidt
 const images={};
 function imageFleche(u,r,sens,coul){const id=coul+sens+':'+(u*r).toFixed(3);if(images[id])return images[id];const n=Object.keys(images);if(n.length>24)for(const k of n)delete images[k];
  const s=u*r,m=8*s+2,c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.ceil(LF*s+2*m);c.height=Math.ceil(40*s+2*m);const ox=sens>0?LF*s+m:m,oy=c.height/2;
- x.setTransform(s,0,0,s,ox,oy);x.lineCap=x.lineJoin='round';x.lineWidth=Math.max(1.75,.7/u);fleche(x,sens,coul);return images[id]={c,ox,oy}}
+ x.setTransform(s,0,0,s,ox,oy);x.lineCap=x.lineJoin='round';x.lineWidth=Math.max(1.75,.7/u);fleche(x,sens,coul);
+ // courants marins : dégradé dans le sens du déplacement (principe du SCMP) : transparente à la queue, pleine aux deux tiers vers la pointe
+ if(coul){x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(ox-sens*LF*s,0,ox,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.67,'#000');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,c.width,c.height)}
+ return images[id]={c,ox,oy}}
 function fleche(c,sens,coul){const X=x=>-sens*(x-9.15),Y=y=>y-48.7,P=(f,l)=>l.forEach(([x,y],i)=>f[i?'lineTo':'moveTo'](X(x),Y(y))),tige=new Path2D,tete=new Path2D,tout=new Path2D;
  const pointe=f=>{f.lineTo(X(27.7),Y(39.01));f.lineTo(X(27.8),Y(33.63));f.bezierCurveTo(X(27.8),Y(33.63),X(20.11),Y(43.68),X(10.55),Y(48.02));f.lineTo(X(9.31),Y(48.4));f.bezierCurveTo(X(20.04),Y(53.58),X(26.74),Y(64.37),X(26.74),Y(64.37));f.lineTo(X(27.01),Y(58.99))};
  P(tige,[[204.55,49.9],[26.49,40.1],[26.16,59.06],[204.55,53.71]]);tige.closePath();tete.moveTo(X(27.64),Y(40.16));pointe(tete);tete.closePath();
@@ -186,10 +201,35 @@ function rang(pas,w,hh,r,l,f,taille,sens,a,coul,NF=w<450?3:4){if(a<.01)return;co
  for(let i=0;i<NF;i++){const o=a*M.app*(pas?eclat(tV/60-i*DEC):1);if(o<.004)continue;
   const im=imageFleche(u,r,sens,coul);vx.globalAlpha=o;vx.drawImage(im.c,r*(pX(l)*w+sens*L*(i-(NF-1)/2)+sens*LF/2*u)-im.ox,r*pY(f)*hh-im.oy)}
  vx.globalAlpha=1}
+// alizés : bourrasques tracées en code, chacune d'un seul tenant. Ses filets partent ensemble de l'est et avancent vers l'ouest (chacun à sa
+// vitesse), la queue effilée suivant la tête : on ne voit qu'un tronçon ; toutes les têtes atteignent leur boucle au même instant, puis les queues
+// continuent jusqu'au bout et la bourrasque se referme dans ses boucles. Deux bourrasques à la fois, décalées d'un demi-cycle.
+// Pendant El Niño : plus petites et plus lentes. Sans animation : une bourrasque entière, fixe.
+// filets (du haut vers le bas) : décalage vertical, départ à l'est, arrêt à l'ouest (les filets extérieurs s'arrêtent avant), rayon de la boucle
+// (+ vers le haut, - vers le bas : toujours vers l'extérieur de la bourrasque), retard (s) ; unités ≈ px du fond Miller
+const FILETS=[[-16,560,85,20,0],[-4,620,15,12,.45],[8,580,0,-12,.9],[20,500,30,-11,1.3],[31,470,100,-17,1.75]],FV=270,FLONG=300,FEFFIL=170,FX=300,FTAILLE=.8;
+const filets=FILETS.map(([dy,L,x0,R,ret])=>{const p=[];for(let x=L;x>x0;x-=3)p.push([x,dy+Math.sin(x/85+dy)*2.4]);
+ if(R){const a=Math.abs(R),sg=Math.sign(R),y0=p.length?p[p.length-1][1]:dy;for(let t=0;t<=1.0001;t+=.015){const th=Math.PI/2+t*1.75*Math.PI,rr=a*(1-.6*t);p.push([x0+rr*Math.cos(th),y0+sg*(rr*Math.sin(th)-a)])}}
+ let S=0;const s=p.map((q,k)=>k?S+=Math.hypot(q[0]-p[k-1][0],q[1]-p[k-1][1]):0);return{p,s,S,ret}});
+let phaseV=0;function rafales(pas,w,hh,r,l,f,taille){const u=w/1400*(w<450?1.12:.84)*taille*FTAILLE,cx=pX(l)*w,cy=pY(f)*hh,ep=(w<450?1.25:1.5)*Math.sqrt(taille)*r,v=FV*(.55+.45*taille),fixe=calme||!(pas||tV);
+ // cycle : la tête parcourt le filet, puis la queue la rejoint dans la boucle ; aucune pause. La phase avance image par image
+ // (et non d'après le temps total) : la vitesse peut changer pendant la transition vers El Niño sans saut ni accélération
+ const Smax=Math.max(...filets.map(f=>f.S)),tA=Smax/v,per=tA*(Smax+FLONG)/Smax;if(pas)phaseV=(phaseV+pas/60/per)%1;
+ vx.save();vx.setTransform(r,0,0,r,0,0);vx.strokeStyle='#1d1d1b';vx.lineCap='round';vx.lineJoin='round';vx.globalAlpha=M.app;
+ const X=q=>cx+(q[0]-FX)*u,Y=q=>cy+q[1]*u;
+ for(const dec of fixe?[0]:[0,.5]){const T=((phaseV+dec)%1)*per;
+  for(const fl of filets){let tete=fl.S,queue=0;
+   if(!fixe){const h=fl.S*T/tA;tete=Math.min(fl.S,h);queue=Math.max(0,h-FLONG*fl.S/Smax)}
+   if(queue>=fl.S||tete<=0)continue;
+   for(let k=1;k<fl.p.length;k++){const sk=fl.s[k];if(sk<queue||fl.s[k-1]>tete)continue;
+    // épaisseur : queue effilée, bout arrondi
+    const q=fixe?1:Math.min(1,(sk-queue)/FEFFIL),b=Math.min(1,(tete-sk)/10+.35),fin=Math.min(1,(fl.S-sk)/14+.3);
+    vx.lineWidth=ep/r*Math.max(.18,lisse(q))*Math.min(b,fin);vx.beginPath();vx.moveTo(X(fl.p[k-1]),Y(fl.p[k-1]));vx.lineTo(X(fl.p[k]),Y(fl.p[k]));vx.stroke()}}}
+ vx.restore();vx.globalAlpha=1}
 // courants marins : flèches colorées, immobiles et toutes identiques (même tracé, même taille) ; vents : flèches blanches animées
 // Humboldt : une flèche, du Chili vers le Pérou (milieu en longitude, latitude ; inclinaison en degrés par rapport au nord, vers l'est)
-const EAU='#33a7bd',CHAUD='#bd4a33',HUM=[281,-35.5,7];
-function humboldt(w,hh,r,a){if(a<.01)return;const u=w/1400*(w<450?1.12:.84),im=imageFleche(u,r,1,EAU);
+const EAU='#33a7bd',CHAUD='#bd4a33',HUM=[281,-35.5,7],HUMEN=.4;   // HUMEN : réduction de la flèche de Humboldt pendant El Niño
+function humboldt(w,hh,r,a,taille=1){if(a<.01)return;const u=w/1400*(w<450?1.12:.84)*taille,im=imageFleche(u,r,1,EAU);
  vx.save();vx.globalAlpha=a*M.app;vx.translate(r*pX(HUM[0])*w,r*pY(HUM[1])*hh);vx.rotate((HUM[2]-90)*rad);vx.drawImage(im.c,r*LF*u/2-im.ox,-im.oy);vx.restore()}
 // noms des courants au survol : un bouton transparent sur chaque flèche (ou file de flèches) ; M.ouvert = infobulles disponibles
 const COUR=(()=>{const boite=document.createElement('div'),bulle=document.createElement('div');boite.className='courants';bulle.className='bulle';bulle.setAttribute('role','status');let ouvert=null,minuteur=0,cle='';
@@ -201,10 +241,10 @@ const COUR=(()=>{const boite=document.createElement('div'),bulle=document.create
   b.onclick=()=>{ouvrir(p);if(matchMedia('(hover:none)').matches)minuteur=setTimeout(fermer,4000)};boite.append(b);return p});
  boite.append(bulle);$('#miller').append(boite);document.addEventListener('pointerdown',e=>{if(!boite.contains(e.target))fermer()});
  return(w,hh,chaud,froid)=>{const c=[w,hh,chaud,froid].join();if(c==cle)return;cle=c;boite.classList.toggle('vif',chaud||froid);const u=w/1400*(w<450?1.12:.84);
-  [[chaud,203,-15.5,2*(LF+10)*u,36],[froid,HUM[0],HUM[1],40,LF*u+10]].forEach(([v,l,f,L,H],i)=>{const p=ps[i];p.x=pX(l)*w;p.y=pY(f)*hh;p.h=H;Object.assign(p.b.style,{display:v?'block':'none',left:p.x-L/2+'px',top:p.y-H/2+'px',width:L+'px',height:H+'px'});if(!v&&ouvert==p)fermer()});caler()}})();
+  [[chaud,203,-15.5,2*(LF+10)*u,36],[froid,HUM[0],HUM[1],40,LF*u*(chaud?1-HUMEN:1)+10]].forEach(([v,l,f,L,H],i)=>{const p=ps[i];p.x=pX(l)*w;p.y=pY(f)*hh;p.h=H;Object.assign(p.b.style,{display:v?'block':'none',left:p.x-L/2+'px',top:p.y-H/2+'px',width:L+'px',height:H+'px'});if(!v&&ouvert==p)fermer()});caler()}})();
 function vents(pas){const r=devicePixelRatio||1,w=cv.clientWidth,hh=cv.clientHeight,n=M.nino;tV+=pas;vx.setTransform(1,0,0,1,0,0);vx.clearRect(0,0,cv.width,cv.height);const ok=M.ouvert!==0&&M.app>.9;COUR(w,hh,ok&&n>.9,ok);if(!w||M.app<=0)return;
- rang(pas,w,hh,r,209+20*n,9+6.5*n,1-.42*n,-1,1);                 // alizés, deux fois plus petits pendant El Niño
- humboldt(w,hh,r,1);
+ rafales(pas,w,hh,r,209+20*n,9+6.5*n,1-.42*n);                 // alizés, deux fois plus petits pendant El Niño
+ humboldt(w,hh,r,1,1-HUMEN*n);                 // Humboldt : plus petit pendant El Niño
  rang(0,w,hh,r,203,-15.5,1,1,lisse(Math.max(0,n*2-1)),CHAUD,2);        // El Niño : l'eau chaude part vers l'est
 }
 
@@ -228,7 +268,7 @@ function mesure() {
   for (const [n, p] of passages.entries()) {
     const b = p.getBoundingClientRect();
     r = Math.max(r, 1 - Math.max(0, b.top - f.bottom, f.top - b.bottom) / marge);
-    const x = (f.bottom - b.top) / (f.height + b.height);
+    const x = (f.bottom - b.top) / (f.height + Math.min(b.height, f.height));   // texte long : compté comme un texte de la hauteur de l'image, la transition part dès son début
     if (x > REG.declenche[n] - (t < etapeVisee ? 0.08 : 0)) t++;   // marge au retour : pas d'aller-retour au seuil
   }
   etapeVisee = t = Math.min(5, t);
@@ -252,14 +292,14 @@ function poser(T) {
   } else if (i === 3) {          // la carte s'enroule, le globe se tourne vers les Amériques, les zones apparaissent
     const c = bt(p, 0.55, 0.9);
     app = 1 - bt(p, 0, 0.15); nino = 1; G.m = 1 - bt(p, 0.15, 0.65); G.lat = latG * c; G.zoom = 1 + (zoomG - 1) * c; G.lon = C0 + court(C0, lonG) * c; G.zones = bt(p, 0.65, 1);
-  } else { G.lat = latG; G.zoom = zoomG; G.zones = 1; G.pic = bt(p, 0.5, 1); } // super El Niño : pictos des conséquences déjà connues, par-dessus les zones attendues (02_donnees/consequences-super-el-nino.csv)
+  } else { G.lat = latG; G.zoom = zoomG; G.zones = kz; G.pic = bt(p, 0.5, 1) * kp; } // super El Niño : pictos des conséquences déjà connues, par-dessus les zones attendues (02_donnees/consequences-super-el-nino.csv)
   M.app = app; M.nino = nino;
   const mil = G.m >= 1;
   plans.m.style.visibility = mil ? 'visible' : 'hidden'; plans.g.style.visibility = mil || dessin >= 1 ? 'hidden' : 'visible';
   plans.d.style.visibility = dessin > 0 ? 'visible' : 'hidden'; plans.d.style.opacity = dessin;
   if (mil) rendreM(); else dessinerGlobe();
   const e = Math.round(T);
-  if (e !== etapeLeg) { etapeLeg = e; leg.innerHTML = e === 5 ? L1 + '<span>' + dessinPicto(G.forme) + 'Conséquence déjà connue</span>' : LEG[e]; }
+  if (e !== etapeLeg) { etapeLeg = e; if (e !== 5) { voir.z = voir.p = true; kz = kp = 1; } leg.innerHTML = e === 5 ? L6(dessinPicto(G.forme)) : LEG[e]; }
 }
 const toile = $('#globe'), conseil = $('#aide'); toile.setAttribute('role', 'img');
 toile.setAttribute('aria-label', 'Globe interactif : conséquences d’El Niño. Flèches du clavier pour le faire tourner.'); toile.tabIndex = -1;
@@ -288,7 +328,9 @@ function image(t) {
   } else if (libre) { libre = false; G.tourne = G.vl = G.vf = G.actif = G.libre = 0; G.ret = null; }
   if (T <= 1 || T >= 2) dLon = court(lonG, C0);
   if (T >= 4 && !libre) { applique = -1; }
-  const cle = T + ':' + lonG; if (cle !== applique) { applique = cle; poser(T); }
+  // fondu des couches activées ou désactivées depuis la légende
+  for (const [k, v] of [['z', voir.z], ['p', voir.p]]) { const c = v ? 1 : 0, a = k === 'z' ? kz : kp, n = calme || Math.abs(c - a) < 0.01 ? c : a + (c - a) * (1 - Math.exp(-dt * 8)); if (k === 'z') kz = n; else kp = n; }
+  const cle = T + ':' + lonG + ':' + kz + ':' + kp; if (cle !== applique) { applique = cle; poser(T); }
   if (T >= 4) libre = true;
   dim = calme ? r : dim + (r - dim) * (1 - Math.exp(-dt * 9));
   scene.style.opacity = 1 - dim * (1 - REG.discret); scene.style.filter = dim > 0.01 ? 'grayscale(' + (dim * REG.gris).toFixed(3) + ')' : 'none';
@@ -306,6 +348,11 @@ function image(t) {
   if (visible) requestAnimationFrame(image);
 }
 G.forme = module.dataset.picto === 'carre' ? 'carre' : 'losange';
+leg.addEventListener('click', ev => {
+  const b = ev.target.closest('.vn-bascule'); if (!b) return;
+  const k = b.dataset.b; voir[k] = !voir[k]; b.setAttribute('aria-pressed', String(voir[k]));
+  const g = b.closest('.grille'); if (g) g.classList.toggle('vn-eteint', !voir[k]);
+});
 if (!await globe()) { fond.innerHTML = ''; return; }
 await pacifique(); module.classList.add('vn-actif'); dimensionner();
 // au chargement, on se place directement à l'étape correspondant à la page
