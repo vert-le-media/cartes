@@ -7,7 +7,7 @@ const REG = {
   tour: 85,         // durée d'un tour complet du globe, en secondes
   discret: 0.28,    // présence de l'image derrière le texte (1 = pleine)
   gris: 1,          // part de gris derrière le texte (1 = noir et blanc)
-  declenche: [0.1, 0.42, 0.42, 0.42, 0.42, 2],  // pour chaque texte (le 6e, fin de l'article, ne déclenche rien : le globe final reste en fond) : part de son trajet devant l'image à laquelle la transition part (0 = il entre, 1 = il est sorti)
+  declenche: [0.1, 0.42, 0.42, 0.42, 2, 0.42, 2],  // pour chaque texte, dans l'ordre du bloc ; 2 = ne déclenche rien (4 bis : épisodes extrêmes et La Niña ; 6 : fin de l'article, globe final en fond) : part de son trajet devant l'image à laquelle la transition part (0 = il entre, 1 = il est sorti)
   durees: [3.2, 5, 4, 4.2, 1.8]  // durée de chaque transition, en secondes : azimutale-globe, globe-Miller, normale-El Niño, Miller-globe, conséquences-super El Niño
 };
 const src = document.currentScript && document.currentScript.src, BASE = src ? src.replace(/[^\/]*$/, '') : '';
