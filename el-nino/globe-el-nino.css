@@ -1,4 +1,9 @@
-/* Tout est préfixé .vert-globe-nino : rien ne touche le reste de l'article. Police, taille et couleur du texte = celles du site. */
+/* Tout est préfixé .vert-globe-nino : rien ne touche le reste de l'article. Texte de l’article : police, taille et couleur du site ; infographie (légende, infobulles, aide, sources) en Vend Sans. */
+@font-face{font-family:"Vend Sans Vert";font-weight:400;font-style:normal;font-display:swap;src:url(vend-sans-400.woff) format("woff")}
+@font-face{font-family:"Vend Sans Vert";font-weight:600;font-style:normal;font-display:swap;src:url(vend-sans-600.woff) format("woff")}
+@font-face{font-family:"Vend Sans Vert";font-weight:700;font-style:normal;font-display:swap;src:url(vend-sans-700.woff) format("woff")}
+/* Infographie en Vend Sans (charte Vert ; fichiers produits par 06_scripts/12_polices-vend-sans.py) ; le texte de l'article (.vn-passage) garde la police du site. */
+.vert-globe-nino .vn-leg,.vert-globe-nino .vn-aide,.vert-globe-nino .bulle,.vert-globe-nino-sources{font-family:"Vend Sans Vert","VendSans","Vend Sans",Arial,sans-serif!important}  /* !important : le thème de vert.eco impose Merriweather aux paragraphes de l'article */
 .vert-globe-nino{position:relative;margin:1.5em 0;}
 .vert-globe-nino .vn-fond{display:none;}
 /* Sans JavaScript ou sans WebGL, .vn-actif n'est pas posé : les textes s'affichent comme des paragraphes ordinaires. */
