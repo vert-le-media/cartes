@@ -61,6 +61,10 @@ function pictos(c){const boite=$('#pictos'),bulle=document.createElement('div');
  const ouvrir=p=>{clearTimeout(minuteur);ouvert=p;G.fige=1;bulle.replaceChildren(contenuBulle(p));bulle.style.display='block';placer()};
  const ps=D.lieux.map(l=>{const b=document.createElement('button'),p={l,b,nom:l.pays+(l.lieu?` (${l.lieu})`:'')};b.type='button';b.setAttribute('aria-label',p.nom);b.innerHTML=dessinPicto(G.forme);
   b.onpointerenter=e=>{if(e.pointerType!='touch')ouvrir(p)};b.onpointerleave=e=>{if(e.pointerType!='touch')fermer()};b.onfocus=()=>{if(b.matches(':focus-visible'))ouvrir(p)};b.onblur=fermer;
+  // glisser depuis un picto : au-delà de 5 px, la main passe au globe (qui le fait tourner) ; un simple clic ouvre toujours l'infobulle
+  let dep=null;b.addEventListener('pointerdown',e=>{if(e.button)return;dep={id:e.pointerId,x:e.clientX,y:e.clientY};try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  b.addEventListener('pointermove',e=>{if(!dep||e.pointerId!=dep.id||Math.hypot(e.clientX-dep.x,e.clientY-dep.y)<5)return;const d=dep;dep=null;fermer();c.onpointerdown({pointerId:d.id,clientX:d.x,clientY:d.y});c.onpointermove(e)});
+  b.addEventListener('pointerup',()=>dep=null);b.addEventListener('pointercancel',()=>dep=null);
   b.onclick=()=>{ouvrir(p);aide('');if(matchMedia('(hover:none)').matches)minuteur=setTimeout(fermer,Math.max(4000,(p.l.texte||'').replace(/\*/g,'').length*70))};return p});
  boite.replaceChildren(...ps.map(p=>p.b),bulle);c.addEventListener('pointerdown',fermer);
  function placer(){const W=c.clientWidth,H=c.clientHeight,R=W/2.24*G.zoom,o=G.k>.99&&G.m<=0?G.pic:0,sl=Math.sin(G.lat*rad),cl=Math.cos(G.lat*rad);boite.classList.toggle('vif',o>.5&&etape==1);if(o<.02)fermer();
@@ -302,6 +306,9 @@ function poser(T) {
   if (e !== etapeLeg) { etapeLeg = e; if (e !== 5) { voir.z = voir.p = true; kz = kp = 1; } leg.innerHTML = e === 5 ? L6(dessinPicto(G.forme)) : LEG[e]; }
 }
 const toile = $('#globe'), conseil = $('#aide'); toile.setAttribute('role', 'img');
+// le thème de vert.eco (scroll-selection.js) prend tout glisser à la souris pour une sélection de texte et passe html/body en overflow:hidden,
+// ce qui fige la page et décroche l'image collante : le glisser sur le globe ne doit pas lui parvenir
+toile.addEventListener('mousedown', e => e.stopPropagation()); module.querySelector('.vn-pictos').addEventListener('mousedown', e => e.stopPropagation());
 toile.setAttribute('aria-label', 'Globe interactif : conséquences d’El Niño. Flèches du clavier pour le faire tourner.'); toile.tabIndex = -1;
 // --- boucle, seulement quand le module est à l'écran
 let visible = false, avant = 0;
