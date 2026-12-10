@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Les outre-mer, territoire par territoire — Vert</title>
+<style>
+  html, body { margin:0; background:#fff; }
+  /* largeur bloquée à 350 px, hauteur = celle de l'image (350 × 470) */
+  .mc { position:relative; width:350px; margin:0 auto; }
+  .mc img { display:block; width:350px; height:auto; aspect-ratio:1459/1959; user-select:none; -webkit-user-drag:none; }
+  /* flèches posées sur la carte, au milieu de la hauteur : rond noir, flèche blanche */
+  .mc button { position:absolute; top:50%; transform:translateY(-50%); width:36px; height:36px; border-radius:50%;
+               border:0; background:rgba(0,0,0,.45); color:#fff; cursor:pointer; display:grid; place-items:center; padding:0; }
+  .mc button:hover { background:rgba(0,0,0,.7); }
+  #prec { left:6px; }
+  #suiv { right:6px; }
+  .mc button:focus-visible { outline:2px solid #000; outline-offset:2px; }
+  .mc svg { width:18px; height:18px; }
+</style>
+</head>
+<body>
+<div class="mc">
+  <img id="carte" src="971_guadeloupe.webp" width="1459" height="1959" alt="Carte : Guadeloupe">
+  <button id="prec" type="button" aria-label="Carte précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="suiv" type="button" aria-label="Carte suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<script>
+const CARTES = [
+  {src:"971_guadeloupe.webp", nom:"Guadeloupe"},
+  {src:"972_martinique.webp", nom:"Martinique"},
+  {src:"973_guyane.webp", nom:"Guyane"},
+  {src:"974_la-reunion.webp", nom:"La Réunion"},
+  {src:"976_mayotte.webp", nom:"Mayotte"},
+  {src:"975_saint-pierre-et-miquelon.webp", nom:"Saint-Pierre-et-Miquelon"},
+  {src:"977_saint-barthelemy.webp", nom:"Saint-Barthélemy"},
+  {src:"978_saint-martin.webp", nom:"Saint-Martin"},
+  {src:"986_wallis-et-futuna.webp", nom:"Wallis-et-Futuna"},
+  {src:"987_polynesie-francaise.webp", nom:"Polynésie française"},
+  {src:"988_nouvelle-caledonie.webp", nom:"Nouvelle-Calédonie"}
+];
+const img = document.getElementById("carte");
+// toutes les images chargées d'avance : le changement est instantané, sans transition
+CARTES.forEach(c => { const i = new Image(); i.src = c.src; });
+let n = 0;
+function aller(d) {
+  n = (n + d + CARTES.length) % CARTES.length;       // en boucle
+  img.src = CARTES[n].src;
+  img.alt = "Carte : " + CARTES[n].nom + " (" + (n + 1) + " sur " + CARTES.length + ")";
+}
+document.getElementById("prec").onclick = () => aller(-1);
+document.getElementById("suiv").onclick = () => aller(1);
+addEventListener("keydown", e => { if (e.key === "ArrowLeft") aller(-1); if (e.key === "ArrowRight") aller(1); });
+// glissement du doigt (mobile)
+let x0 = null, y0 = null;
+img.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+img.addEventListener("touchend", e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) aller(dx < 0 ? 1 : -1);
+  x0 = null;
+});
+// hauteur envoyée à l'article (script commun du README du dépôt cartes)
+let hEnvoyee = 0;
+function envoyer() {
+  const h = Math.ceil(document.documentElement.scrollHeight);
+  if (h && h !== hEnvoyee) { hEnvoyee = h; window.parent.postMessage({ type: "vert-carte-hauteur", h }, "*"); }
+}
+new ResizeObserver(envoyer).observe(document.body);
+addEventListener("load", envoyer);
+</script>
+</body>
+</html>

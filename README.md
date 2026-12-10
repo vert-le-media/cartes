@@ -122,3 +122,19 @@ Bloc HTML personnalisé (à coller directement dans l'article, pas en iframe) :
 </div>
 <script src="https://vert-le-media.github.io/cartes/globe-texte/globe.js" defer></script>
 ```
+
+## outre-mer
+
+Multicarte des 11 territoires d'outre-mer (habitants et inscrits 2022) : une carte à la fois, flèches pour passer
+de l'une à l'autre, sans transition. Largeur fixe 350 px, hauteur 470 px.
+
+- Page : https://vert-le-media.github.io/cartes/outre-mer/
+- Sources : ministère de l'Intérieur (inscrits, présidentielle 2022) ; relief Copernicus DEM GLO-30 (ESA).
+- Fichiers générés par `2026-12_outre-mer-sondages/06_scripts/12_multicarte-outre-mer.py` (dossier
+  `04_exports/multicarte-outre-mer`) : ne pas les modifier ici.
+
+Code d'intégration (bloc HTML personnalisé dans WordPress) :
+
+```html
+<iframe src="https://vert-le-media.github.io/cartes/outre-mer/" title="Les outre-mer, territoire par territoire" width="350" height="470" style="display:block; border:0; width:350px; max-width:100%; height:470px; margin:0 auto;" scrolling="no" loading="lazy"></iframe>
+```
