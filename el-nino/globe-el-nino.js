@@ -72,7 +72,7 @@ function pictos(c){const boite=$('#pictos'),bulle=document.createElement('div');
    p.x=W/2+x*R;p.y=H/2-G.dec*H-y*R;p.b.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;p.b.style.opacity=vu;
    // le picto est posé à plat sur la sphère : est et nord locaux, projetés à l'écran
    const sf=Math.sin(f),ex=Math.cos(d),ey=Math.sin(d)*sl,nx=-sf*Math.sin(d),ny=Math.cos(f)*cl+sf*Math.cos(d)*sl;p.b.firstChild.style.transform=`matrix(${[ex,-ey,-nx,ny].map(v=>(v*e).toFixed(4))},0,0)`;p.b.style.visibility=vu>.02?'visible':'hidden';if(p==ouvert&&vu<.02)fermer()}
-  if(ouvert){const w=bulle.offsetWidth,h=bulle.offsetHeight,haut=ouvert.y-h-14;bulle.style.transform=`translate(${Math.max(4,Math.min(W-w-4,ouvert.x-w/2)).toFixed(1)}px,${(haut<4?ouvert.y+14:haut).toFixed(1)}px)`}}
+  if(ouvert){bulle.style.maxHeight=(H-8)+'px';const w=bulle.offsetWidth,h=bulle.offsetHeight,haut=ouvert.y-h-14,bas=ouvert.y+14,y=haut>=4?haut:bas+h<=H-4?bas:Math.max(4,H-h-4);bulle.style.transform=`translate(${Math.max(4,Math.min(W-w-4,ouvert.x-w/2)).toFixed(1)}px,${y.toFixed(1)}px)`}}  // bulle au-dessus du picto, sinon dessous, sinon calée dans l'image (petits écrans)
  return placer}
 const G={lon:0,lat:10,k:.5,m:0,zoom:1,dec:0,zones:0,sais:[0,0,1,0],tourne:0,vl:0,vf:0,base:null,actif:0,ret:null,libre:0,pic:0,forme:'losange',fige:0};let gl,pg,dessinerGlobe=()=>{};
 async function globe(){const c=$('#globe');gl=gl2(c);if(!gl)return false;pg=prog(gl,`
@@ -143,7 +143,7 @@ void main(){vec2 px=(uv-.5)*res;px.y-=dec;vec2 q=px/R;float rr=length(q),rp=rr*R
  const pts=new Map;let ecart=0,tp=0;const deg=()=>57.3/(c.clientWidth/2.24*G.zoom),bl=f=>Math.max(-65,Math.min(65,f)),span=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
  c.onpointerdown=e=>{if(etape!=1)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});G.tourne=G.vl=G.vf=0;G.ret=null;tp=G.actif=performance.now();if(pts.size==2)ecart=span();c.setPointerCapture(e.pointerId);c.classList.add('prise');aide('')};
  c.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p||etape!=1)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-  if(pts.size>1){const s=span();if(ecart)G.zoom=Math.max(1,Math.min(3,G.zoom*s/ecart));ecart=s}else{const k=deg(),t=performance.now(),dt=Math.max(8,t-tp);tp=t;const l=-dx*k,f=e.pointerType=='mouse'||G.zoom>1.05?dy*k:0;G.lon+=l;G.lat=bl(G.lat+f);G.vl=l*16.7/dt;G.vf=f*16.7/dt}dessinerGlobe()};
+  if(pts.size>1){const s=span();if(ecart)G.zoom=Math.max(1,Math.min(3,G.zoom*s/ecart));ecart=s}else{const k=deg(),t=performance.now(),dt=Math.max(8,t-tp);tp=t;const l=-dx*k,f=dy*k;G.lon+=l;G.lat=bl(G.lat+f);G.vl=l*16.7/dt;G.vf=f*16.7/dt}dessinerGlobe()};
  c.onpointerup=c.onpointercancel=e=>{if(pts.delete(e.pointerId))G.actif=performance.now();if(performance.now()-tp>90)G.vl=G.vf=0;if(!pts.size)c.classList.remove('prise')};
  // globes de fin (G.base) : 3 s après la dernière manipulation, le globe se redresse là où il est (latitude et zoom de départ, longitude gardée), puis la rotation reprend
  const DELAI=3000,RETOUR=1600;
@@ -318,6 +318,7 @@ function image(t) {
   // l'azimutale devient globe entièrement en arrière-plan : l'image reste grisée jusqu'à ce que le globe soit formé
   const r = T < 1 && cible >= 1 ? 1 : r0;
   if (calme || !e) T = cible;
+  else if (Math.abs(e) > 1) T = e > 0 ? Math.max(T, cible - 1) : Math.min(T, cible + 1);  // défilement rapide : on saute les étapes dépassées, seule la dernière transition se joue
   else {                            // au rythme de chaque transition, plus vite s'il y a plusieurs étapes à rattraper
     const i = Math.max(0, Math.min(4, e > 0 ? Math.floor(T) : Math.ceil(T) - 1)), pas = dt / REG.durees[i] * (1 + 1.5 * Math.max(0, Math.abs(e) - 1));
     T = e > 0 ? Math.min(cible, T + pas) : Math.max(cible, T - pas);

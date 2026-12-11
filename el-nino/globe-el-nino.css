@@ -20,7 +20,9 @@
 .vert-globe-nino .vn-pictos.vif button{pointer-events:auto;touch-action:pan-y}.vert-globe-nino .vn-pictos button svg{width:24px;height:24px;overflow:visible}.vert-globe-nino .vn-pictos button:focus-visible{outline:2px solid #f95a35;outline-offset:-4px}
 /* infobulles (2026-12-10, d'après la carte des coupes rases) : carte blanche à bord gris clair, ombre douce, étiquettes en pastilles teintées */
 .vert-globe-nino .vn-pictos .bulle,.vert-globe-nino .courants .bulle{position:absolute;left:0;top:0;display:none;background:#fff;border:1px solid #dfe5e6;border-radius:6px;color:#1c2426;text-shadow:none;box-sizing:border-box;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.16);font-size:12.5px;line-height:1.45}
-.vert-globe-nino .vn-pictos .bulle{width:max-content;max-width:min(270px,calc(100% - 16px));padding:10px 12px 11px}
+.vert-globe-nino .vn-pictos .bulle{width:max-content;max-width:min(270px,calc(100% - 16px));padding:10px 12px 11px;overflow-y:auto;overscroll-behavior:contain}
+/* pas de carré bleu au toucher (Android, iOS) */
+.vert-globe-nino .vn-globe,.vert-globe-nino .vn-pictos button,.vert-globe-nino .courants button,.vert-globe-nino .vn-leg .vn-bascule{-webkit-tap-highlight-color:transparent}
 .vert-globe-nino .bulle .b-nom{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;line-height:1.2;color:#000}.vert-globe-nino .bulle .b-nom svg{flex:none;width:15px;height:15px;overflow:visible}
 .vert-globe-nino .bulle .b-etiq{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 8px}
 .vert-globe-nino .bulle .b-tag{display:inline-flex;align-items:center;gap:5px;color:var(--c);background:#f2f2f2;background:color-mix(in srgb,var(--c) 11%,#fff);font-size:11.5px;font-weight:600;line-height:1;padding:4px 8px;border-radius:20px}
