@@ -287,7 +287,7 @@ window.GALAXIE = {
     },
     {
      "nom": "Frontières",
-     "logo": null,
+     "logo": "frontieres.png",
      "type": "Presse écrite (magazine)",
      "via": "Lagardère News",
      "statut": "participation minoritaire (25 %)"
