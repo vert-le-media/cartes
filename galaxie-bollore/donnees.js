@@ -1,12 +1,13 @@
 // Produit par 06_scripts/05_donnees_interactif.py — ne pas modifier à la main
 window.GALAXIE = {
- "source": "Observatoire des multinationales, décembre 2026 (02_donnees/galaxie-bollore_entreprises.csv)",
+ "source": "Observatoire des multinationales, décembre 2026 ; lagardere.com (02_donnees/galaxie-bollore_entreprises.csv)",
  "familles": [
   {
    "titre": "Production",
    "pictos": [
     "cinema"
    ],
+   "mention": "",
    "entreprises": [
     {
      "nom": "StudioCanal",
@@ -27,6 +28,7 @@ window.GALAXIE = {
   {
    "titre": "Cinéma",
    "pictos": [],
+   "mention": "",
    "entreprises": [
     {
      "nom": "UGC",
@@ -40,6 +42,7 @@ window.GALAXIE = {
   {
    "titre": "Holdings",
    "pictos": [],
+   "mention": "",
    "entreprises": [
     {
      "nom": "Bolloré SE",
@@ -76,6 +79,7 @@ window.GALAXIE = {
    "pictos": [
     "television"
    ],
+   "mention": "",
    "entreprises": [
     {
      "nom": "Canal+",
@@ -124,6 +128,7 @@ window.GALAXIE = {
   {
    "titre": "Salles de spectacle",
    "pictos": [],
+   "mention": "",
    "entreprises": [
     {
      "nom": "L'Olympia",
@@ -131,12 +136,34 @@ window.GALAXIE = {
      "type": "Salle de spectacle",
      "via": "",
      "statut": ""
+    },
+    {
+     "nom": "Casino de Paris",
+     "logo": "casino-de-paris.png",
+     "type": "Salle de spectacle",
+     "via": "Lagardère (Lagardère Live Entertainment)",
+     "statut": ""
+    },
+    {
+     "nom": "Folies Bergère",
+     "logo": "folies-bergere.svg",
+     "type": "Salle de spectacle",
+     "via": "Lagardère (Lagardère Live Entertainment)",
+     "statut": ""
+    },
+    {
+     "nom": "Arkéa Arena",
+     "logo": "arkea-arena.svg",
+     "type": "Salle de spectacle",
+     "via": "Lagardère (Lagardère Live Entertainment)",
+     "statut": "exploitée"
     }
    ]
   },
   {
    "titre": "Sondages",
    "pictos": [],
+   "mention": "",
    "entreprises": [
     {
      "nom": "CSA (Consumer Science & Analytics)",
@@ -150,6 +177,7 @@ window.GALAXIE = {
   {
    "titre": "Télécoms",
    "pictos": [],
+   "mention": "",
    "entreprises": [
     {
      "nom": "GVA (Group Vivendi Africa, devenu Canal+ Telecom Africa)",
@@ -165,6 +193,7 @@ window.GALAXIE = {
    "pictos": [
     "radio"
    ],
+   "mention": "",
    "entreprises": [
     {
      "nom": "Europe 1",
@@ -192,6 +221,7 @@ window.GALAXIE = {
   {
    "titre": "Communication et publicité",
    "pictos": [],
+   "mention": "",
    "entreprises": [
     {
      "nom": "Havas",
@@ -207,6 +237,7 @@ window.GALAXIE = {
    "pictos": [
     "presse"
    ],
+   "mention": "",
    "entreprises": [
     {
      "nom": "Le Journal du dimanche (JDD)",
@@ -290,6 +321,7 @@ window.GALAXIE = {
   {
    "titre": "Distribution",
    "pictos": [],
+   "mention": "",
    "entreprises": [
     {
      "nom": "Relay",
@@ -305,6 +337,7 @@ window.GALAXIE = {
    "pictos": [
     "edition"
    ],
+   "mention": "+50 maisons d'édition",
    "entreprises": [
     {
      "nom": "Hachette Livre",
@@ -397,6 +430,7 @@ window.GALAXIE = {
    "pictos": [
     "musique"
    ],
+   "mention": "",
    "entreprises": [
     {
      "nom": "Universal Music Group",
@@ -408,10 +442,11 @@ window.GALAXIE = {
    ]
   },
   {
-   "titre": "Jeux vidéo",
+   "titre": "Jeux",
    "pictos": [
     "jeux-video"
    ],
+   "mention": "",
    "entreprises": [
     {
      "nom": "Gameloft",
@@ -419,12 +454,34 @@ window.GALAXIE = {
      "type": "Jeux vidéo",
      "via": "Vivendi",
      "statut": ""
+    },
+    {
+     "nom": "Gigamic",
+     "logo": "gigamic.jpg",
+     "type": "Jeux de société",
+     "via": "Hachette Boardgames (Lagardère)",
+     "statut": ""
+    },
+    {
+     "nom": "Le Scorpion masqué",
+     "logo": "scorpion-masque.png",
+     "type": "Jeux de société",
+     "via": "Hachette Boardgames (Lagardère)",
+     "statut": ""
+    },
+    {
+     "nom": "Studio H",
+     "logo": "studio-h.png",
+     "type": "Jeux de société",
+     "via": "Hachette Boardgames (Lagardère)",
+     "statut": ""
     }
    ]
   },
   {
    "titre": "École de journalisme",
    "pictos": [],
+   "mention": "",
    "entreprises": [
     {
      "nom": "ESJ Paris (École supérieure de journalisme)",
@@ -440,6 +497,7 @@ window.GALAXIE = {
    "pictos": [
     "streaming"
    ],
+   "mention": "",
    "entreprises": [
     {
      "nom": "Dailymotion",
