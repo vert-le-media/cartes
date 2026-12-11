@@ -5,9 +5,9 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxie Bolloré | Vert</title>
-<!-- v14 interactive : vue d'ensemble (familles autour de la caricature), une famille s'ouvre au clic dans un panneau
-     avec ses entreprises. Données : donnees.js (06_scripts/05_donnees_interactif.py).
-     Familles et ordre repris de l'infographie de l'Observatoire des multinationales. -->
+<!-- v15 interactive : la galaxie complète (disposition de la v13, reprise de l'infographie de l'Observatoire) sur un « monde »
+     de 1000 × 780 px dans lequel on se déplace (glisser) et on zoome (molette, pincement, boutons) ; un clic sur un logo
+     ouvre sa fiche. Données : donnees.js (06_scripts/05_donnees_interactif.py). -->
 <style>
   @font-face { font-family: "Vend Sans"; font-weight: 300; src: url("polices/VendSans-Light.ttf") format("truetype"); }
   @font-face { font-family: "Vend Sans"; font-weight: 400; src: url("polices/VendSans-Regular.ttf") format("truetype"); }
@@ -20,67 +20,52 @@
   html, body { height: 100%; }
   body { margin: 0; padding: 8px; background: #fff; color: #000; font: 13px/1.45 "Vend Sans", "Helvetica Neue", Arial, sans-serif; }
   /* Habillage des cartes interactives de Vert (repris de la carte des coupes rases) */
-  .habillage { width: 100%; max-width: 700px; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column;
+  .habillage { width: 100%; max-width: 700px; height: 100%; margin: 0 auto; display: flex; flex-direction: column;
     background: #fff; border: 1px solid #dfe5e6; border-radius: 6px; padding: 14px 16px 10px; }
   .hab-titre { margin: 0 0 2px; font: 700 clamp(22px, 1.375rem + ((1vw - 3.2px) * 0.179), 24px)/1.2 "Vend Sans", sans-serif;
     letter-spacing: -0.01em; text-wrap: balance; }
-  .hab-consigne { margin: 0 0 4px; font-size: 13px; font-weight: 300; }
+  .hab-consigne { margin: 0 0 6px; font-size: 13px; font-weight: 300; }
   .hab-pied { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 6px; }
   .hab-source { font-size: 12px; font-weight: 300; line-height: 1.35; }
   .hab-logo { width: 74px; height: auto; display: block; flex: none; }
 
-  /* ---------- Vue d'ensemble ---------- */
-  #scene { position: relative; flex: 1; min-height: 460px; }
-  #liens { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #liens path { fill: none; stroke: var(--menthe); stroke-width: 1.6; stroke-linecap: round; transition: stroke-width .15s; }
-  #liens path.actif { stroke-width: 3; }
-  .bollore { position: absolute; left: 50%; top: 50%; height: 135px; transform: translate(-50%, -50%); pointer-events: none; }
+  /* ---------- Fenêtre et monde ---------- */
+  #scene { position: relative; flex: 1; min-height: 300px; overflow: hidden; border-radius: 4px; background: #fff;
+    cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #scene.saisi { cursor: grabbing; }
+  #monde { position: absolute; left: 0; top: 0; width: 1000px; height: 780px; transform-origin: 0 0; }
+  #liens { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  #liens .lien { fill: none; stroke: var(--menthe); stroke-width: 2.2; stroke-linecap: round; }
+  #liens .tache { fill: var(--menthe-pale); stroke: #fff; stroke-width: 4; }
+  .bollore { position: absolute; left: 50%; top: 50%; height: 205px; transform: translate(-50%, -50%); pointer-events: none; }
   .bollore img { height: 100%; display: block; animation: tremble 0.35s infinite; transform-origin: 50% 90%; }
-  .famille { position: absolute; transform: translate(-50%, -50%); width: max-content; max-width: 128px;
-    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 12px 7px;
-    background: var(--menthe-pale); border: 0; color: var(--vert-fonce); cursor: pointer; font: inherit;
-    transition: background .15s, transform .15s; }
-  .famille:hover, .famille:focus-visible { background: var(--menthe-survol); transform: translate(-50%, -50%) scale(1.05); }
-  .famille:focus-visible { outline: 2px solid var(--vert-fonce); outline-offset: 2px; }
-  .famille .pictos { display: flex; gap: 3px; }
-  .famille .pictos img { height: 28px; width: auto; display: block; }
-  .famille .nom { font: 500 17px/1.05 "Bricolage Titres", "Vend Sans", sans-serif; text-align: center; text-wrap: balance; }
-  .famille .nb { font-size: 12px; font-weight: 400; color: #000; }
-  /* Téléphone : caricature en haut, familles en grille de deux colonnes, sans liens */
-  #scene.etroit { min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 92px; }
-  #scene.etroit #liens { display: none; }
-  #scene.etroit .bollore { top: 0; height: 86px; transform: translateX(-50%); }
-  #scene.etroit .famille { position: static; transform: none; max-width: none; width: auto; flex-direction: row;
-    justify-content: flex-start; text-align: left; gap: 7px; padding: 8px 10px; }
-  #scene.etroit .famille:hover, #scene.etroit .famille:focus-visible { transform: none; }
-  #scene.etroit .famille .pictos img { height: 24px; }
-  #scene.etroit .famille .nom { font-size: 15px; text-align: left; }
-  #scene.etroit .famille .texte { display: flex; flex-direction: column; align-items: flex-start; }
-  .famille .texte { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .entete, .logo { position: absolute; left: 0; top: 0; }
+  .entete { display: flex; align-items: center; gap: 4px; width: max-content; pointer-events: none; }
+  .entete .pictos { display: flex; gap: 5px; }
+  .entete .pictos img { height: 42px; width: auto; display: block; }
+  .entete h2 { margin: 0; font: 500 26px/1 "Bricolage Titres", "Vend Sans", sans-serif; color: var(--vert-fonce);
+    text-align: center; max-width: 5.5em; text-wrap: balance; }
+  .logo { display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer;
+    border-radius: 4px; }
+  .logo:hover, .logo:focus-visible, .logo.actif { outline: 2px solid var(--menthe); outline-offset: 3px; }
+  .logo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; pointer-events: none; }
+  .logo.sans-logo { font: 400 19px/1.3 "Vend Sans", sans-serif; color: #000; white-space: nowrap; padding: 2px 7px;
+    border: 1.5px dashed #999; }
 
-  /* ---------- Panneau d'une famille ---------- */
-  .panneau { position: fixed; inset: 8px; z-index: 10; background: #fff; border: 1px solid #dfe5e6; border-radius: 6px;
-    display: flex; flex-direction: column; box-shadow: 0 6px 24px rgba(0, 0, 0, .12); }
-  .panneau[hidden] { display: none; }
-  .pan-tete { display: flex; align-items: center; gap: 10px; padding: 12px 8px 10px 16px; border-bottom: 1px solid #e8eded; }
-  .pan-tete .pictos img { height: 34px; width: auto; display: block; }
-  .pan-tete .pictos { display: flex; gap: 4px; }
-  .pan-titre { margin: 0; font: 500 24px/1.05 "Bricolage Titres", "Vend Sans", sans-serif; color: var(--vert-fonce); }
-  .pan-nb { font-size: 13px; }
-  .fermer { margin-left: auto; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--menthe-pale);
-    font: 400 26px/1 "Vend Sans", sans-serif; color: var(--vert-fonce); cursor: pointer; }
-  .fermer:hover, .fermer:focus-visible { background: var(--menthe-survol); }
-  .cartes { list-style: none; margin: 0; padding: 14px 16px; overflow: auto; flex: 1;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 16px 14px; align-content: start; }
-  .carte { display: flex; flex-direction: column; gap: 3px; }
-  .carte-logo { height: 48px; display: flex; align-items: center; margin-bottom: 4px; }
-  .carte-logo img { max-width: 130px; max-height: 44px; object-fit: contain; object-position: left center; display: block; }
-  .carte-logo .sans { font-size: 13px; padding: 2px 6px; border: 1px dashed #999; border-radius: 4px; }
-  .carte-nom { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.25; }
-  .carte-detail { margin: 0; font-size: 13px; line-height: 1.35; }
-  .carte-statut { align-self: flex-start; margin-top: 2px; font-size: 12px; line-height: 1.3; padding: 1px 6px;
-    border-radius: 3px; background: #fdf0e9; color: #8a3a17; }
-  .pan-pied { padding: 6px 16px 10px; font-size: 12px; font-weight: 300; border-top: 1px solid #e8eded; }
+  /* Boutons de zoom (comme la carte des coupes rases) */
+  .zoom { position: absolute; right: 8px; top: 8px; z-index: 4; display: flex; flex-direction: column; gap: 4px; }
+  .zoom button { width: 34px; height: 34px; border: 1px solid #dfe5e6; border-radius: 6px; background: #fff; color: var(--vert-fonce);
+    font: 400 20px/1 "Vend Sans", sans-serif; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  .zoom button:hover, .zoom button:focus-visible { background: var(--menthe-pale); }
+
+  /* Fiche d'une entreprise */
+  .fiche { position: absolute; z-index: 5; width: max-content; max-width: min(250px, calc(100% - 16px)); pointer-events: none;
+    background: #fff; border: 1px solid #dfe5e6; border-radius: 6px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
+  .fiche[hidden] { display: none; }
+  .fiche-nom { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .fiche-detail { margin: 2px 0 0; font-size: 13px; line-height: 1.35; }
+  .fiche-statut { display: inline-block; margin-top: 4px; font-size: 12px; line-height: 1.3; padding: 1px 6px; border-radius: 3px;
+    background: #fdf0e9; color: #8a3a17; }
 
   @keyframes tremble {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
@@ -90,16 +75,24 @@
     70% { transform: translate(0.5px, 0.5px) rotate(-0.2deg); }    80% { transform: translate(-0.5px, -0.5px) rotate(0.2deg); }
     90% { transform: translate(0.5px, 0.5px) rotate(0deg); }
   }
-  @media (prefers-reduced-motion: reduce) { .bollore img { animation: none; } .famille { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .bollore img { animation: none; } }
 </style>
 </head>
 <body>
 <div class="habillage">
   <h3 class="hab-titre">L'empire médiatique de Vincent Bolloré</h3>
-  <p class="hab-consigne">Sélectionnez une famille pour voir les entreprises qu'elle regroupe.</p>
+  <p class="hab-consigne">Déplacez-vous en faisant glisser, zoomez avec les boutons, la molette ou deux doigts. Cliquez sur un logo pour en savoir plus.</p>
   <div id="scene">
-    <svg id="liens" aria-hidden="true"></svg>
-    <div class="bollore"><img src="bollore.png" alt="Caricature de Vincent Bolloré"></div>
+    <div id="monde">
+      <svg id="liens" viewBox="0 0 1000 780" aria-hidden="true"></svg>
+      <div class="bollore"><img src="bollore.png" alt="Caricature de Vincent Bolloré"></div>
+    </div>
+    <div class="zoom">
+      <button id="z-plus" type="button" title="Zoomer" aria-label="Zoomer">+</button>
+      <button id="z-moins" type="button" title="Dézoomer" aria-label="Dézoomer">−</button>
+      <button id="z-reset" type="button" title="Vue d'ensemble" aria-label="Vue d'ensemble">⤢</button>
+    </div>
+    <div class="fiche" id="fiche" role="status" hidden></div>
   </div>
   <footer class="hab-pied">
     <span class="hab-source">Source&nbsp;: Observatoire des multinationales, décembre 2026<br>Infographie&nbsp;: Sébastien Eid/Vert</span>
@@ -107,101 +100,253 @@
   </footer>
 </div>
 
-<div class="panneau" id="panneau" role="dialog" aria-modal="true" aria-labelledby="pan-titre" hidden>
-  <div class="pan-tete">
-    <div class="pictos" id="pan-pictos"></div>
-    <div><h2 class="pan-titre" id="pan-titre"></h2><span class="pan-nb" id="pan-nb"></span></div>
-    <button class="fermer" id="fermer" type="button" aria-label="Fermer et revenir à toutes les familles">×</button>
-  </div>
-  <ul class="cartes" id="cartes"></ul>
-  <div class="pan-pied">Source&nbsp;: Observatoire des multinationales, décembre 2026 ; compléments Vert</div>
-</div>
-
 <script src="donnees.js"></script>
 <script>
 const LOGOS = "logos/", PICTOS = "pictos/";
-const scene = document.getElementById("scene"), liens = document.getElementById("liens");
-const SVGNS = "http://www.w3.org/2000/svg";
-const ETROIT = 560;   // en dessous : présentation téléphone (grille)
+const W = 1000, H = 780;   // taille du monde
+// Position du titre de chaque famille (fraction du monde), reprise de la v13 ; dir = côté où poser les logos (degrés, 0 = droite, 90 = bas)
+const POSITIONS = {
+  "Production": { x: .15, y: .14 }, "Cinéma": { x: .35, y: .11 }, "Holdings": { x: .56, y: .18 }, "Télévision": { x: .80, y: .18, dir: -25 },
+  "Salles de spectacle": { x: .73, y: .33, dir: 0 }, "Sondages": { x: .80, y: .43, dir: 0 }, "Télécoms": { x: .77, y: .53, dir: 0 },
+  "Radio": { x: .77, y: .64, dir: 0 }, "Communication et publicité": { x: .84, y: .76, dir: 90 }, "Presse": { x: .56, y: .77, dir: 100 },
+  "Distribution": { x: .40, y: .70, dir: 90 }, "Édition": { x: .18, y: .80 }, "Musique": { x: .13, y: .62 }, "Jeux vidéo": { x: .17, y: .51 },
+  "École de journalisme": { x: .18, y: .39 }, "Streaming": { x: .27, y: .27 },
+};
+const ARC = 160;   // ouverture maximale d'un arc de logos autour du titre (degrés)
 
-// Aléa à graine fixe (formes stables d'un affichage à l'autre)
+const scene = document.getElementById("scene"), monde = document.getElementById("monde");
+const liens = document.getElementById("liens"), caric = document.querySelector(".bollore"), fiche = document.getElementById("fiche");
+const SVGNS = "http://www.w3.org/2000/svg";
+const calqueLiens = document.createElementNS(SVGNS, "g"), calqueTaches = document.createElementNS(SVGNS, "g");
+liens.append(calqueLiens, calqueTaches);
+
+function tailleLogo(img, div) {
+  // Même surface apparente pour tous les logos, quel que soit leur format
+  const ratio = img.naturalWidth / img.naturalHeight || 2;
+  const SURFACE = 1400, L_MAX = 88, H_MAX = 40;
+  let w = Math.sqrt(SURFACE * ratio), h = w / ratio;
+  if (w > L_MAX) { w = L_MAX; h = w / ratio; }
+  if (h > H_MAX) { h = H_MAX; w = h * ratio; }
+  div.style.width = w + "px"; div.style.height = h + "px";
+}
+
+// ---------- Construction ----------
+const grappes = GALAXIE.familles.map(f => {
+  const g = { ...POSITIONS[f.titre] };
+  const ent = document.createElement("div");
+  ent.className = "entete";
+  ent.innerHTML = `<h2>${f.titre}</h2>${f.pictos.length ? `<div class="pictos">${f.pictos.map(n => `<img src="${PICTOS}picto-${n}.svg" alt="">`).join("")}</div>` : ""}`;
+  ent.querySelectorAll("img").forEach(i => i.onload = placer);
+  monde.appendChild(ent);
+  const logos = f.entreprises.map(e => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "logo"; b.setAttribute("aria-label", e.nom);
+    b._e = e;
+    if (!e.logo) { b.className = "logo sans-logo"; b.textContent = e.nom.split(" (")[0]; }
+    else { const img = new Image(); img.alt = ""; img.src = LOGOS + e.logo; img.onload = () => { tailleLogo(img, b); placer(); }; b.appendChild(img); }
+    b.addEventListener("click", ev => { if (!glisse) montrerFiche(b); });
+    b.addEventListener("mouseenter", () => { if (!saisie) montrerFiche(b); });
+    b.addEventListener("mouseleave", () => { if (!b.classList.contains("fixe")) cacherFiche(); });
+    b.addEventListener("focus", () => montrerFiche(b));
+    b.addEventListener("blur", cacherFiche);
+    monde.appendChild(b);
+    return b;
+  });
+  const forme = cls => { const e = document.createElementNS(SVGNS, "path"); e.setAttribute("class", cls); return e; };
+  const tache = forme("tache"), ligne = forme("lien");
+  calqueTaches.append(tache); calqueLiens.append(ligne);
+  return { g, ent, logos, tache, ligne, graine: hash(f.titre) };
+});
+
+// ---------- Formes « à main levée », stables (aléa à graine fixe par famille) ----------
 function hash(t) { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 function alea(graine) { let a = graine; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const pictosHTML = (p, cls = "") => p.map(n => `<img src="${PICTOS}picto-${n}.svg" alt=""${cls}>`).join("");
-const pluriel = n => `${n} entreprise${n > 1 ? "s" : ""}`;
+function courbeFermee(pts) {
+  const n = pts.length; let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    d += `C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+function enveloppe(pts) {
+  pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const bas = [], haut = [];
+  for (const p of pts) { while (bas.length > 1 && x(bas[bas.length - 2], bas[bas.length - 1], p) <= 0) bas.pop(); bas.push(p); }
+  for (const p of pts.reverse()) { while (haut.length > 1 && x(haut[haut.length - 2], haut[haut.length - 1], p) <= 0) haut.pop(); haut.push(p); }
+  return bas.slice(0, -1).concat(haut.slice(0, -1));
+}
+function patateAutour(boites, rnd) {
+  const M = 13, pts = [];
+  boites.forEach(b => { pts.push([b.l - M, b.t - M], [b.r + M, b.t - M], [b.r + M, b.b + M], [b.l - M, b.b + M]); });
+  const env = enveloppe(pts), n = env.length;
+  const seg = env.map((p, i) => Math.hypot(env[(i + 1) % n][0] - p[0], env[(i + 1) % n][1] - p[1]));
+  const L = seg.reduce((a, b) => a + b, 0), N = 11, gx = pts.reduce((s, p) => s + p[0], 0) / pts.length,
+        gy = pts.reduce((s, p) => s + p[1], 0) / pts.length, sortie = [];
+  let i = 0, acc = 0;
+  for (let k = 0; k < N; k++) {
+    const cible = k * L / N;
+    while (acc + seg[i] < cible) { acc += seg[i]; i++; }
+    const u = (cible - acc) / seg[i], a = env[i], b = env[(i + 1) % n];
+    const px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u;
+    const dx = px - gx, dy = py - gy, d = Math.hypot(dx, dy) || 1, e = (rnd() - .3) * 9;
+    sortie.push([px + dx / d * e, py + dy / d * e]);
+  }
+  return courbeFermee(sortie);
+}
+function lienCourbe(x1, y1, x2, y2, rnd) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+  const c1 = .08 * L * (rnd() - .5) * 2, c2 = .06 * L * (rnd() - .5) * 2;
+  return `M${x1},${y1}C${x1 + dx / 3 + nx * c1},${y1 + dy / 3 + ny * c1} ${x1 + 2 * dx / 3 + nx * c2},${y1 + 2 * dy / 3 + ny * c2} ${x2},${y2}`;
+}
 
-// ---------- Vue d'ensemble ----------
-const familles = GALAXIE.familles.map(f => {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "famille";
-  b.setAttribute("aria-haspopup", "dialog");
-  b.innerHTML = `${f.pictos.length ? `<span class="pictos">${pictosHTML(f.pictos)}</span>` : ""}
-    <span class="texte"><span class="nom">${f.titre}</span><span class="nb">${pluriel(f.entreprises.length)}</span></span>`;
-  // Patate : coins arrondis irréguliers, tirés au hasard (graine = titre)
-  const r = alea(hash(f.titre)), v = () => 38 + Math.round(r() * 24);
-  b.style.borderRadius = `${v()}% ${v()}% ${v()}% ${v()}% / ${v()}% ${v()}% ${v()}% ${v()}%`;
-  b.addEventListener("click", () => ouvrir(f, b));
-  const lien = document.createElementNS(SVGNS, "path");
-  b.addEventListener("mouseenter", () => lien.classList.add("actif"));
-  b.addEventListener("mouseleave", () => lien.classList.remove("actif"));
-  liens.appendChild(lien); scene.appendChild(b);
-  return { f, b, lien, rnd: alea(hash(f.titre) + 1) };
-});
-
+// ---------- Placement dans le monde (même méthode que la v13) ----------
 function placer() {
-  const etroit = scene.clientWidth < ETROIT;
-  scene.classList.toggle("etroit", etroit);
-  if (etroit) { familles.forEach(({ b }) => { b.style.left = b.style.top = ""; }); return; }
-  const W = scene.clientWidth, H = scene.clientHeight, cx = W / 2, cy = H / 2;
-  // Deux ellipses en quinconce, dans l'ordre de l'infographie, en partant du haut (Holdings) dans le sens des aiguilles
-  const n = familles.length, iH = familles.findIndex(o => o.f.titre === "Holdings");
-  familles.forEach(({ b, lien, f }, i) => {
-    const k = (i - iH + n) % n, a = -Math.PI / 2 + k / n * 2 * Math.PI;
-    const ext = k % 2 === 1, bw = b.offsetWidth, bh = b.offsetHeight;
-    const rx = (ext ? W / 2 - 4 : W * .31) - bw / 2, ry = (ext ? H / 2 - 4 : H * .33) - bh / 2;
-    const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
-    b.style.left = x + "px"; b.style.top = y + "px";
-    const r = alea(hash(f.titre) + 7), dx = x - cx, dy = y - cy, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
-    const c1 = .08 * L * (r() - .5) * 2, c2 = .06 * L * (r() - .5) * 2;
-    lien.setAttribute("d", `M${cx},${cy}C${cx + dx / 3 + nx * c1},${cy + dy / 3 + ny * c1} ${cx + 2 * dx / 3 + nx * c2},${cy + 2 * dy / 3 + ny * c2} ${x},${y}`);
+  const cx = W / 2, cy = H / 2;
+  const radial = (w, h, a) => Math.abs(Math.cos(a)) * w / 2 + Math.abs(Math.sin(a)) * h / 2;
+  const tangent = (w, h, a) => Math.abs(Math.sin(a)) * w / 2 + Math.abs(Math.cos(a)) * h / 2;
+  const tous = [];
+  grappes.forEach(gr => {
+    const { g, ent, logos } = gr;
+    const ex = g.x * W, ey = g.y * H, ao0 = Math.atan2(ey - cy, ex - cx);
+    const ao = g.dir !== undefined ? g.dir * Math.PI / 180 : ao0;
+    const cote = Math.abs(Math.cos(ao0)) > .75;   // illustration entre le titre et la caricature
+    ent.style.flexDirection = cote ? (Math.cos(ao0) > 0 ? "row-reverse" : "row") : (Math.sin(ao0) > 0 ? "column-reverse" : "column");
+    const ew = ent.offsetWidth, eh = ent.offsetHeight, poses = [[ent, ex, ey]];
+    let reste = logos.slice(), dec = 0, garde = 0;
+    while (reste.length && garde++ < 6) {
+      const ep = Math.max(...reste.map(l => radial(l.offsetWidth, l.offsetHeight, ao)));
+      const rho = radial(ew, eh, ao) + 10 + dec + ep;
+      const larg = l => (2 * tangent(l.offsetWidth, l.offsetHeight, ao) + 14) / rho;
+      const pris = []; let tot = 0;
+      for (const l of reste) { const d = larg(l); if (pris.length && tot + d > ARC * Math.PI / 180) break; pris.push(l); tot += d; }
+      reste = reste.slice(pris.length);
+      let a = ao - tot / 2;
+      pris.forEach(l => {
+        const d = larg(l), ta = a + d / 2; a += d;
+        const r = radial(ew, eh, ta) + 10 + dec + radial(l.offsetWidth, l.offsetHeight, ta);
+        poses.push([l, ex + Math.cos(ta) * r, ey + Math.sin(ta) * r]);
+      });
+      dec += 2 * ep + 8;
+    }
+    const bx = poses.map(([e, x, y]) => [x - e.offsetWidth / 2, y - e.offsetHeight / 2, x + e.offsetWidth / 2, y + e.offsetHeight / 2]);
+    const m = 10, dx = Math.max(0, m - Math.min(...bx.map(b => b[0]))) - Math.max(0, Math.max(...bx.map(b => b[2])) - (W - m)),
+          dy = Math.max(0, m - Math.min(...bx.map(b => b[1]))) - Math.max(0, Math.max(...bx.map(b => b[3])) - (H - m));
+    poses.forEach(([e, x, y], i) => tous.push({ e, gr, entete: i === 0, x: x + dx, y: y + dy, w: e.offsetWidth, h: e.offsetHeight }));
+  });
+  // Écartement : rien ne se chevauche (plus d'espace entre deux familles qu'au sein d'une famille), rien sur la caricature
+  const car = { x: cx, y: cy, w: caric.offsetWidth + 14, h: caric.offsetHeight + 8, fixe: true };
+  for (let it = 0; it < 200; it++) {
+    let bouge = false;
+    for (let i = 0; i < tous.length; i++) {
+      const A = tous[i];
+      for (let j = i + 1; j <= tous.length; j++) {
+        const B = j < tous.length ? tous[j] : car;
+        const marge = B.fixe ? 6 : (A.gr === B.gr ? 6 : 24);
+        const ox = (A.w + B.w) / 2 + marge - Math.abs(A.x - B.x), oy = (A.h + B.h) / 2 + marge - Math.abs(A.y - B.y);
+        if (ox <= 0 || oy <= 0) continue;
+        bouge = true;
+        const pA = B.fixe ? 1 : (A.entete && !B.entete ? .25 : !A.entete && B.entete ? .75 : .5);
+        if (ox < oy) { const s = Math.sign(A.x - B.x) || 1; A.x += s * ox * pA; if (!B.fixe) B.x -= s * ox * (1 - pA); }
+        else         { const s = Math.sign(A.y - B.y) || 1; A.y += s * oy * pA; if (!B.fixe) B.y -= s * oy * (1 - pA); }
+      }
+      A.x = Math.min(Math.max(A.x, A.w / 2 + 6), W - A.w / 2 - 6);
+      A.y = Math.min(Math.max(A.y, A.h / 2 + 6), H - A.h / 2 - 6);
+    }
+    if (!bouge) break;
+  }
+  tous.forEach(o => o.e.style.transform = `translate(${o.x - o.w / 2}px, ${o.y - o.h / 2}px)`);
+  grappes.forEach(gr => {
+    const mes = tous.filter(o => o.gr === gr), en = mes.find(o => o.entete), rnd = alea(gr.graine);
+    gr.tache.setAttribute("d", patateAutour(mes.map(o => ({ l: o.x - o.w / 2, r: o.x + o.w / 2, t: o.y - o.h / 2, b: o.y + o.h / 2 })), rnd));
+    gr.ligne.setAttribute("d", lienCourbe(cx, cy, en.x, en.y, rnd));
   });
 }
 
-// ---------- Panneau d'une famille ----------
-const panneau = document.getElementById("panneau"), cartes = document.getElementById("cartes");
-let declencheur = null;
-function ouvrir(f, bouton) {
-  declencheur = bouton;
-  document.getElementById("pan-titre").textContent = f.titre;
-  document.getElementById("pan-nb").textContent = pluriel(f.entreprises.length);
-  document.getElementById("pan-pictos").innerHTML = pictosHTML(f.pictos);
-  cartes.innerHTML = "";
-  f.entreprises.forEach(e => {
-    const li = document.createElement("li");
-    li.className = "carte";
-    const logo = e.logo ? `<img src="${LOGOS}${e.logo}" alt="">` : `<span class="sans">logo non disponible</span>`;
-    li.innerHTML = `<div class="carte-logo">${logo}</div><p class="carte-nom"></p><p class="carte-detail"></p>`;
-    li.querySelector(".carte-nom").textContent = e.nom;
-    li.querySelector(".carte-detail").textContent = e.type + (e.via ? ` · via ${e.via}` : "");
-    if (e.statut) { const s = document.createElement("span"); s.className = "carte-statut"; s.textContent = e.statut; li.appendChild(s); }
-    cartes.appendChild(li);
-  });
-  panneau.hidden = false;
-  cartes.scrollTop = 0;
-  document.getElementById("fermer").focus();
+// ---------- Déplacement et zoom ----------
+let vue = { s: 1, x: 0, y: 0 }, sMin = .3, sMax = 3, saisie = null, glisse = false;
+const pointeurs = new Map();
+function appliquer() {
+  const Vw = scene.clientWidth, Vh = scene.clientHeight, garde = 120;   // le monde ne sort jamais entièrement de la fenêtre
+  vue.s = Math.min(Math.max(vue.s, sMin), sMax);
+  vue.x = Math.min(Math.max(vue.x, garde - W * vue.s), Vw - garde);
+  vue.y = Math.min(Math.max(vue.y, garde - H * vue.s), Vh - garde);
+  monde.style.transform = `translate(${vue.x}px, ${vue.y}px) scale(${vue.s})`;
 }
-function fermer() { panneau.hidden = true; if (declencheur) declencheur.focus(); }
-document.getElementById("fermer").addEventListener("click", fermer);
-addEventListener("keydown", e => { if (e.key === "Escape" && !panneau.hidden) fermer(); });
+function vueInitiale() {
+  const Vw = scene.clientWidth, Vh = scene.clientHeight;
+  const ajuste = Math.min(Vw / W, Vh / H);
+  sMin = ajuste * .9;
+  // Ordinateur : toute la galaxie ; téléphone : plus grand, centré sur la caricature (on se déplace pour voir le reste)
+  vue.s = Vw < 560 ? Math.max(ajuste, Vh / H * .8) : ajuste * .93;   // .93 : marge pour ne rien cacher sous les boutons
+  vue.x = (Vw - W * vue.s) / 2; vue.y = (Vh - H * vue.s) / 2;
+  appliquer();
+}
+function zoomer(f, px = scene.clientWidth / 2, py = scene.clientHeight / 2) {
+  const s = Math.min(Math.max(vue.s * f, sMin), sMax), k = s / vue.s;
+  vue.x = px - (px - vue.x) * k; vue.y = py - (py - vue.y) * k; vue.s = s;
+  cacherFiche(); appliquer();
+}
+document.getElementById("z-plus").onclick = () => zoomer(1.4);
+document.getElementById("z-moins").onclick = () => zoomer(1 / 1.4);
+document.getElementById("z-reset").onclick = () => { cacherFiche(); vueInitiale(); };
+scene.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = scene.getBoundingClientRect();
+  zoomer(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+scene.addEventListener("pointerdown", e => {
+  if (e.target.closest(".zoom")) return;
+  pointeurs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  saisie = { x: e.clientX, y: e.clientY, vx: vue.x, vy: vue.y, s: vue.s, d: null };
+  if (pointeurs.size === 2) { const [a, b] = [...pointeurs.values()]; saisie.d = Math.hypot(a.x - b.x, a.y - b.y); saisie.m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+  glisse = false;
+});
+addEventListener("pointermove", e => {
+  if (!saisie || !pointeurs.has(e.pointerId)) return;
+  pointeurs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const r = scene.getBoundingClientRect();
+  if (pointeurs.size === 2 && saisie.d) {   // pincement
+    const [a, b] = [...pointeurs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    const mx = saisie.m.x - r.left, my = saisie.m.y - r.top, s = Math.min(Math.max(saisie.s * d / saisie.d, sMin), sMax), k = s / saisie.s;
+    vue.s = s; vue.x = mx - (mx - saisie.vx) * k; vue.y = my - (my - saisie.vy) * k;
+    glisse = true; cacherFiche(); appliquer(); return;
+  }
+  const dx = e.clientX - saisie.x, dy = e.clientY - saisie.y;
+  if (!glisse && Math.hypot(dx, dy) > 5) { glisse = true; scene.classList.add("saisi"); cacherFiche(); }
+  if (glisse) { vue.x = saisie.vx + dx; vue.y = saisie.vy + dy; appliquer(); }
+});
+const lacher = e => {
+  pointeurs.delete(e.pointerId);
+  if (pointeurs.size === 0) { saisie = null; scene.classList.remove("saisi"); setTimeout(() => glisse = false, 0); }
+  else { const [a] = [...pointeurs.values()]; saisie = { x: a.x, y: a.y, vx: vue.x, vy: vue.y, s: vue.s, d: null }; }
+};
+addEventListener("pointerup", lacher); addEventListener("pointercancel", lacher);
+scene.addEventListener("click", e => { if (!e.target.closest(".logo") && !glisse) cacherFiche(); });
 
-addEventListener("resize", placer);
-document.fonts.ready.then(placer);
-placer();
-// Lien direct vers une famille : …/#Presse ouvre le panneau de la Presse
-const demande = decodeURIComponent(location.hash.slice(1));
-const cible = familles.find(o => o.f.titre === demande);
-if (cible) ouvrir(cible.f, cible.b);
+// ---------- Fiche d'une entreprise ----------
+function montrerFiche(b) {
+  const e = b._e;
+  document.querySelectorAll(".logo.actif").forEach(l => l.classList.remove("actif", "fixe"));
+  b.classList.add("actif", "fixe");
+  fiche.innerHTML = `<p class="fiche-nom"></p><p class="fiche-detail"></p>`;
+  fiche.querySelector(".fiche-nom").textContent = e.nom;
+  fiche.querySelector(".fiche-detail").textContent = e.type + (e.via ? ` · via ${e.via}` : "");
+  if (e.statut) { const s = document.createElement("span"); s.className = "fiche-statut"; s.textContent = e.statut; fiche.appendChild(s); }
+  fiche.hidden = false;
+  const r = b.getBoundingClientRect(), sr = scene.getBoundingClientRect();
+  let x = r.left - sr.left + r.width / 2 - fiche.offsetWidth / 2, y = r.bottom - sr.top + 8;
+  if (y + fiche.offsetHeight > sr.height - 4) y = r.top - sr.top - fiche.offsetHeight - 8;
+  fiche.style.left = Math.min(Math.max(x, 4), sr.width - fiche.offsetWidth - 4) + "px";
+  fiche.style.top = Math.max(y, 4) + "px";
+}
+function cacherFiche() { fiche.hidden = true; document.querySelectorAll(".logo.actif").forEach(l => l.classList.remove("actif", "fixe")); }
+
+addEventListener("resize", vueInitiale);
+document.fonts.ready.then(() => { placer(); vueInitiale(); });
+placer(); vueInitiale();
 </script>
 </body>
 </html>
