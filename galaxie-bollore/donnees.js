@@ -194,13 +194,6 @@ window.GALAXIE = {
    "pictos": [],
    "entreprises": [
     {
-     "nom": "Progressif Media",
-     "logo": null,
-     "type": "Agence de communication digitale",
-     "via": "Vivendi",
-     "statut": "participation minoritaire (8,5 % en 2022)"
-    },
-    {
      "nom": "Havas",
      "logo": "havas.svg",
      "type": "Communication et publicité",
