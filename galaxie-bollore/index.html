@@ -5,91 +5,100 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxie Bolloré | Vert</title>
+<!-- v14 interactive : vue d'ensemble (familles autour de la caricature), une famille s'ouvre au clic dans un panneau
+     avec ses entreprises. Données : donnees.js (06_scripts/05_donnees_interactif.py).
+     Familles et ordre repris de l'infographie de l'Observatoire des multinationales. -->
 <style>
-  @font-face { font-family: "Vend Sans"; font-weight: 300;
-    src: url("polices/VendSans-Light.ttf") format("truetype"); }
-  @font-face { font-family: "Vend Sans"; font-weight: 700;
-    src: url("polices/VendSans-Bold.ttf") format("truetype"); }
-  @font-face { font-family: "Vend Sans"; font-weight: 600;
-    src: url("polices/VendSans-SemiBold.ttf") format("truetype"); }
-  @font-face { font-family: "Vend Sans"; font-weight: 400;
-    src: url("polices/VendSans-Regular.ttf") format("truetype"); }
+  @font-face { font-family: "Vend Sans"; font-weight: 300; src: url("polices/VendSans-Light.ttf") format("truetype"); }
+  @font-face { font-family: "Vend Sans"; font-weight: 400; src: url("polices/VendSans-Regular.ttf") format("truetype"); }
+  @font-face { font-family: "Vend Sans"; font-weight: 600; src: url("polices/VendSans-SemiBold.ttf") format("truetype"); }
+  @font-face { font-family: "Vend Sans"; font-weight: 700; src: url("polices/VendSans-Bold.ttf") format("truetype"); }
   @font-face { font-family: "Bricolage Titres"; font-weight: 500;
     src: url("polices/BricolageGrotesque_36pt_Condensed-Medium.ttf") format("truetype"); }
-  :root { --vert-fonce: #004352; --menthe: #7DE2B4; --menthe-pale: #EEFBF5; }
-  /* Habillage des cartes interactives de Vert (repris de la carte des coupes rases) : cadre blanc, titre (intertitre
-     h3 de vert.eco, Vend Sans 700, 22 à 24 px), infographie, sources en Light 12 px, logo Vert. */
+  :root { --vert-fonce: #004352; --menthe: #7DE2B4; --menthe-pale: #EEFBF5; --menthe-survol: #d3f5e5; }
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body { margin: 0; padding: 8px; background: #fff; color: #000; font: 13px/1.45 "Vend Sans", "Helvetica Neue", Arial, sans-serif; }
-  .habillage { width: 100%; max-width: 700px; margin: 0 auto; display: flex; flex-direction: column;
-    background: #fff; color: #000; border: 1px solid #dfe5e6; border-radius: 6px; padding: 14px 16px 10px; }
-  .hab-titre { margin: 0 0 4px; font: 700 clamp(22px, 1.375rem + ((1vw - 3.2px) * 0.179), 24px)/1.2 "Vend Sans", sans-serif;
-    letter-spacing: -0.01em; color: #000; text-wrap: balance; }
+  /* Habillage des cartes interactives de Vert (repris de la carte des coupes rases) */
+  .habillage { width: 100%; max-width: 700px; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column;
+    background: #fff; border: 1px solid #dfe5e6; border-radius: 6px; padding: 14px 16px 10px; }
+  .hab-titre { margin: 0 0 2px; font: 700 clamp(22px, 1.375rem + ((1vw - 3.2px) * 0.179), 24px)/1.2 "Vend Sans", sans-serif;
+    letter-spacing: -0.01em; text-wrap: balance; }
+  .hab-consigne { margin: 0 0 4px; font-size: 13px; font-weight: 300; }
   .hab-pied { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 6px; }
-  .hab-source { font-size: 12px; font-weight: 300; line-height: 1.35; color: #000; }
+  .hab-source { font-size: 12px; font-weight: 300; line-height: 1.35; }
   .hab-logo { width: 74px; height: auto; display: block; flex: none; }
-  #scene { position: relative; width: 100%; height: 500px; overflow: hidden; }
-  #liens { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #liens .lien { fill: none; stroke: var(--menthe); stroke-width: 1.6; stroke-linecap: round; }
-  #liens .tache { fill: var(--menthe-pale); stroke: #fff; stroke-width: 3; }   /* liseré blanc : deux patates qui se touchent restent distinctes */
-  .grappe {
-    position: absolute; transform: translate(-50%, -50%);
-    width: max-content;   /* sinon les grappes près du bord droit sont rétrécies */
-    background: none;
-    padding: 10px 26px 16px; box-sizing: border-box;
-    display: flex; align-items: center;
-  }
-  /* Comme sur l'infographie : le titre et son illustration sont du côté tourné vers la caricature
-     (là où arrive le lien), les logos du côté extérieur. Classe posée par placer(). */
-  /* vers-… = direction dans laquelle se trouve la caricature */
-  .grappe.vers-bas    { flex-direction: column-reverse; }  /* caricature en dessous : titre en bas */
-  .grappe.vers-haut   { flex-direction: column; }          /* caricature au-dessus : titre en haut */
-  .grappe.vers-droite { flex-direction: row-reverse; }     /* caricature à droite : titre à droite */
-  .grappe.vers-gauche { flex-direction: row; }             /* caricature à gauche : titre à gauche */
-  .entete { display: flex; align-items: center; gap: 4px; }
-  .vers-gauche .entete, .vers-droite .entete { flex-direction: column; text-align: center; }
-  .picto { height: 34px; width: auto; display: block; order: 0; }
-  .entete.picto-apres .picto { order: 2; }                 /* illustration du côté de la caricature */
-  .grappe h2 {
-    order: 1; margin: 0; font-family: "Bricolage Titres", "Vend Sans", sans-serif; font-weight: 500;
-    font-size: 18px; line-height: 1; color: var(--vert-fonce); white-space: nowrap;
-  }
-  .vers-gauche h2, .vers-droite h2 { white-space: normal; max-width: 6.5em; text-wrap: balance; }
-  .grille { display: block; }
-  /* v12 : en-tête et logos posés un par un (position absolue) par placer() ; la grappe n'est plus qu'une origine */
-  .grappe { left: 0 !important; top: 0 !important; width: 0 !important; height: 0 !important; padding: 0 !important;
-    transform: none !important; display: block !important; }
-  .grappe .entete, .grappe .logo { position: absolute; left: 0; top: 0; }
-  .grappe .entete { display: flex; align-items: center; gap: 3px; width: max-content; }
-  .grappe h2 { text-align: center; }
-  .pictos { display: flex; gap: 4px; }
-  .logo { display: flex; align-items: center; justify-content: center; }
-  .sans-logo { font-size: 13px; font-weight: 400; color: #000; white-space: nowrap; padding: 2px 4px;
-    border: 1px dashed #999; border-radius: 4px; }
-  .logo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-  .bollore { position: absolute; left: 50%; top: 50%; height: 135px; transform: translate(-50%, -50%); }
-  .bollore img { height: 100%; animation: tremble 0.35s infinite; transform-origin: 50% 90%; display: block; }
+
+  /* ---------- Vue d'ensemble ---------- */
+  #scene { position: relative; flex: 1; min-height: 460px; }
+  #liens { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #liens path { fill: none; stroke: var(--menthe); stroke-width: 1.6; stroke-linecap: round; transition: stroke-width .15s; }
+  #liens path.actif { stroke-width: 3; }
+  .bollore { position: absolute; left: 50%; top: 50%; height: 135px; transform: translate(-50%, -50%); pointer-events: none; }
+  .bollore img { height: 100%; display: block; animation: tremble 0.35s infinite; transform-origin: 50% 90%; }
+  .famille { position: absolute; transform: translate(-50%, -50%); width: max-content; max-width: 128px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 12px 7px;
+    background: var(--menthe-pale); border: 0; color: var(--vert-fonce); cursor: pointer; font: inherit;
+    transition: background .15s, transform .15s; }
+  .famille:hover, .famille:focus-visible { background: var(--menthe-survol); transform: translate(-50%, -50%) scale(1.05); }
+  .famille:focus-visible { outline: 2px solid var(--vert-fonce); outline-offset: 2px; }
+  .famille .pictos { display: flex; gap: 3px; }
+  .famille .pictos img { height: 28px; width: auto; display: block; }
+  .famille .nom { font: 500 17px/1.05 "Bricolage Titres", "Vend Sans", sans-serif; text-align: center; text-wrap: balance; }
+  .famille .nb { font-size: 12px; font-weight: 400; color: #000; }
+  /* Téléphone : caricature en haut, familles en grille de deux colonnes, sans liens */
+  #scene.etroit { min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 92px; }
+  #scene.etroit #liens { display: none; }
+  #scene.etroit .bollore { top: 0; height: 86px; transform: translateX(-50%); }
+  #scene.etroit .famille { position: static; transform: none; max-width: none; width: auto; flex-direction: row;
+    justify-content: flex-start; text-align: left; gap: 7px; padding: 8px 10px; }
+  #scene.etroit .famille:hover, #scene.etroit .famille:focus-visible { transform: none; }
+  #scene.etroit .famille .pictos img { height: 24px; }
+  #scene.etroit .famille .nom { font-size: 15px; text-align: left; }
+  #scene.etroit .famille .texte { display: flex; flex-direction: column; align-items: flex-start; }
+  .famille .texte { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+
+  /* ---------- Panneau d'une famille ---------- */
+  .panneau { position: fixed; inset: 8px; z-index: 10; background: #fff; border: 1px solid #dfe5e6; border-radius: 6px;
+    display: flex; flex-direction: column; box-shadow: 0 6px 24px rgba(0, 0, 0, .12); }
+  .panneau[hidden] { display: none; }
+  .pan-tete { display: flex; align-items: center; gap: 10px; padding: 12px 8px 10px 16px; border-bottom: 1px solid #e8eded; }
+  .pan-tete .pictos img { height: 34px; width: auto; display: block; }
+  .pan-tete .pictos { display: flex; gap: 4px; }
+  .pan-titre { margin: 0; font: 500 24px/1.05 "Bricolage Titres", "Vend Sans", sans-serif; color: var(--vert-fonce); }
+  .pan-nb { font-size: 13px; }
+  .fermer { margin-left: auto; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--menthe-pale);
+    font: 400 26px/1 "Vend Sans", sans-serif; color: var(--vert-fonce); cursor: pointer; }
+  .fermer:hover, .fermer:focus-visible { background: var(--menthe-survol); }
+  .cartes { list-style: none; margin: 0; padding: 14px 16px; overflow: auto; flex: 1;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 16px 14px; align-content: start; }
+  .carte { display: flex; flex-direction: column; gap: 3px; }
+  .carte-logo { height: 48px; display: flex; align-items: center; margin-bottom: 4px; }
+  .carte-logo img { max-width: 130px; max-height: 44px; object-fit: contain; object-position: left center; display: block; }
+  .carte-logo .sans { font-size: 13px; padding: 2px 6px; border: 1px dashed #999; border-radius: 4px; }
+  .carte-nom { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .carte-detail { margin: 0; font-size: 13px; line-height: 1.35; }
+  .carte-statut { align-self: flex-start; margin-top: 2px; font-size: 12px; line-height: 1.3; padding: 1px 6px;
+    border-radius: 3px; background: #fdf0e9; color: #8a3a17; }
+  .pan-pied { padding: 6px 16px 10px; font-size: 12px; font-weight: 300; border-top: 1px solid #e8eded; }
+
   @keyframes tremble {
-    0%   { transform: translate(0, 0) rotate(0deg); }
-    10%  { transform: translate(-0.5px, -0.5px) rotate(-0.2deg); }
-    20%  { transform: translate(-0.5px, 0) rotate(0.2deg); }
-    30%  { transform: translate(0.5px, 0.5px) rotate(0deg); }
-    40%  { transform: translate(0.5px, -0.5px) rotate(0.2deg); }
-    50%  { transform: translate(-0.5px, 0.5px) rotate(-0.2deg); }
-    60%  { transform: translate(-0.5px, 0.5px) rotate(0deg); }
-    70%  { transform: translate(0.5px, 0.5px) rotate(-0.2deg); }
-    80%  { transform: translate(-0.5px, -0.5px) rotate(0.2deg); }
-    90%  { transform: translate(0.5px, 0.5px) rotate(0deg); }
-    100% { transform: translate(0, 0) rotate(0deg); }
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    10% { transform: translate(-0.5px, -0.5px) rotate(-0.2deg); }  20% { transform: translate(-0.5px, 0) rotate(0.2deg); }
+    30% { transform: translate(0.5px, 0.5px) rotate(0deg); }       40% { transform: translate(0.5px, -0.5px) rotate(0.2deg); }
+    50% { transform: translate(-0.5px, 0.5px) rotate(-0.2deg); }   60% { transform: translate(-0.5px, 0.5px) rotate(0deg); }
+    70% { transform: translate(0.5px, 0.5px) rotate(-0.2deg); }    80% { transform: translate(-0.5px, -0.5px) rotate(0.2deg); }
+    90% { transform: translate(0.5px, 0.5px) rotate(0deg); }
   }
-  @media (prefers-reduced-motion: reduce) { .bollore img { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .bollore img { animation: none; } .famille { transition: none; } }
 </style>
 </head>
 <body>
 <div class="habillage">
   <h3 class="hab-titre">L'empire médiatique de Vincent Bolloré</h3>
+  <p class="hab-consigne">Sélectionnez une famille pour voir les entreprises qu'elle regroupe.</p>
   <div id="scene">
-    <svg id="liens"></svg>
+    <svg id="liens" aria-hidden="true"></svg>
     <div class="bollore"><img src="bollore.png" alt="Caricature de Vincent Bolloré"></div>
   </div>
   <footer class="hab-pied">
@@ -97,262 +106,102 @@
     <img class="hab-logo" src="logo-vert.png" alt="Vert">
   </footer>
 </div>
+
+<div class="panneau" id="panneau" role="dialog" aria-modal="true" aria-labelledby="pan-titre" hidden>
+  <div class="pan-tete">
+    <div class="pictos" id="pan-pictos"></div>
+    <div><h2 class="pan-titre" id="pan-titre"></h2><span class="pan-nb" id="pan-nb"></span></div>
+    <button class="fermer" id="fermer" type="button" aria-label="Fermer et revenir à toutes les familles">×</button>
+  </div>
+  <ul class="cartes" id="cartes"></ul>
+  <div class="pan-pied">Source&nbsp;: Observatoire des multinationales, décembre 2026 ; compléments Vert</div>
+</div>
+
+<script src="donnees.js"></script>
 <script>
-// Pictos de famille : pictos/ (recadrés par 06_scripts/03_recadrer_pictos.py depuis SVG/).
-// v13 : familles et disposition reprises de l'infographie de l'Observatoire (01_sources/carto_bollore_2026english.png,
-// colonne categorie_infographie du CSV), dans le même ordre autour de la caricature ; entreprises ajoutées d'après le texte
-// rangées dans la famille correspondante ; dir (facultatif) = côté du titre où poser les logos ; « Holdings » (absente de l'infographie) au-dessus de la caricature.
-// x, y = centre du titre (et de son illustration) en fraction de la scène ; les logos se posent en arcs autour du titre,
-// du côté opposé à la caricature.
-const GRAPPES = [
-  { titre: "Production", pictos: ["cinema"], x: 0.15, y: 0.14, logos: [["StudioCanal", "studiocanal.svg"], ["Banijay", "banijay.svg"]] },
-  { titre: "Cinéma", x: 0.35, y: 0.11, logos: [["UGC", "ugc.svg"]] },
-  { titre: "Télévision", pictos: ["television"], x: 0.82, y: 0.15, logos: [["Canal+", "canal-plus.svg"], ["CNews", "cnews.svg"], ["C8", "c8.svg"], ["C Star", "c-star.svg"], ["A+", "a-plus.png"], ["Nollywood TV", "nollywood-tv.png"]] },
-  { titre: "Salles de spectacle", x: 0.73, y: 0.33, dir: 0, logos: [["L'Olympia", "l-olympia.svg"]] },
-  { titre: "Sondages", x: 0.80, y: 0.43, dir: 0, logos: [["CSA", "csa.png"]] },
-  { titre: "Télécoms", x: 0.77, y: 0.53, dir: 0, logos: [["GVA (Canal+ Telecom Africa)", "gva.png"]] },
-  { titre: "Radio", pictos: ["radio"], x: 0.77, y: 0.64, dir: 0, logos: [["Europe 1", "europe-1.svg"], ["Europe 2", "europe-2.svg"], ["RFM", "rfm.png"]] },
-  { titre: "Communication et publicité", x: 0.84, y: 0.76, dir: 90, logos: [["Havas", "havas.svg"], ["Progressif Media", null]] },
-  { titre: "Presse", pictos: ["presse"], x: 0.56, y: 0.77, dir: 100, logos: [["Le Journal du dimanche", "le-journal-du-dimanche.svg"], ["Voici", "voici.svg"], ["Gala", "gala.svg"], ["Capital", "capital.svg"], ["GEO", "geo.svg"], ["Femme actuelle", "femme-actuelle.png"], ["France Dimanche", "france-dimanche.jpg"], ["Ici Paris", "ici-paris.jpg"], ["Front populaire", "front-populaire.png"], ["JDNews", "jdnews.png"], ["Frontières", null]] },
-  { titre: "Distribution", x: 0.40, y: 0.70, dir: 90, logos: [["Relay", "relay.svg"]] },
-  { titre: "Édition", pictos: ["edition"], x: 0.18, y: 0.80, logos: [["Hachette Livre", "hachette-livre.png"], ["Fayard", "fayard.svg"], ["Grasset", "grasset.svg"], ["Stock", "stock.jpg"], ["Calmann-Lévy", "calmann-levy.svg"], ["Le Livre de poche", "le-livre-de-poche.svg"], ["La Bibliothèque rose", "la-bibliotheque-rose.svg"], ["Larousse", "larousse.svg"], ["Hachette Éducation", "hachette-education.png"], ["Hatier", "hatier.svg"], ["Dunod", "dunod.jpg"], ["Didier", "didier.png"]] },
-  { titre: "Musique", pictos: ["musique"], x: 0.13, y: 0.62, logos: [["Universal Music Group", "universal-music-group.svg"]] },
-  { titre: "Jeux vidéo", pictos: ["jeux-video"], x: 0.17, y: 0.51, logos: [["Gameloft", "gameloft.svg"]] },
-  { titre: "École de journalisme", x: 0.18, y: 0.39, logos: [["ESJ Paris", "esj-paris.svg"]] },
-  { titre: "Streaming", pictos: ["streaming"], x: 0.27, y: 0.27, logos: [["Dailymotion", "dailymotion.svg"], ["CANAL+, l'appli (ex-MyCanal)", "canal-plus.svg"], ["MultiChoice", "multichoice.svg"]] },
-  { titre: "Holdings", x: 0.56, y: 0.18, logos: [["Bolloré SE", "bollore-se.svg"], ["Vivendi", "vivendi.svg"], ["Lagardère", "lagardere.svg"], ["Prisma Media", "prisma-media.svg"]] },
-];
-
-const scene = document.getElementById("scene");
-const caric = document.querySelector(".bollore");
-const liens = document.getElementById("liens");
+const LOGOS = "logos/", PICTOS = "pictos/";
+const scene = document.getElementById("scene"), liens = document.getElementById("liens");
 const SVGNS = "http://www.w3.org/2000/svg";
-const calqueLiens = document.createElementNS(SVGNS, "g"), calqueTaches = document.createElementNS(SVGNS, "g");
-liens.append(calqueLiens, calqueTaches);
-// v09 : dessinée pour la colonne d'un article Vert (619 × 550). Tailles fixes, sans réduction :
-// titres 20 px, textes 13 px minimum (règles du format web), logos à taille de lecture.
-const echelle = () => 1;
-const ARC = 160;   // ouverture maximale d'un arc de logos autour du titre (degrés)
+const ETROIT = 560;   // en dessous : présentation téléphone (grille)
 
-function tailleLogo(img, div) {
-  // Même surface apparente pour tous les logos, quel que soit leur format
-  const k = echelle();
-  const ratio = img.naturalWidth / img.naturalHeight || 2;
-  const SURFACE = 620, L_MAX = 58, H_MAX = 26;
-  let w = Math.sqrt(SURFACE * ratio), h = w / ratio;
-  if (w > L_MAX) { w = L_MAX; h = w / ratio; }
-  if (h > H_MAX) { h = H_MAX; w = h * ratio; }
-  div.style.width = w + "px"; div.style.height = h + "px";
-}
-
-const grappes = GRAPPES.map(g => {
-  const el = document.createElement("div");
-  el.className = "grappe";
-  const pictos = (g.pictos || []).map(n => `<img class="picto" src="pictos/picto-${n}.svg" alt="">`).join("");
-  el.innerHTML = `<div class="entete"><h2>${g.titre}</h2>${pictos ? `<div class="pictos">${pictos}</div>` : ""}</div><div class="grille"></div>`;
-  const grille = el.querySelector(".grille");
-  g.logos.forEach(([nom, fichier]) => {
-    const div = document.createElement("div");
-    div.className = "logo"; div.title = nom;
-    if (!fichier) {           // logo non trouvé : nom en texte, en attendant
-      div.className = "logo sans-logo"; div.textContent = nom; grille.appendChild(div); return;
-    }
-    const img = new Image();
-    img.alt = nom; img.src = `logos/${fichier}`;
-    img.onload = () => { tailleLogo(img, div); placer(); };
-    div.appendChild(img); grille.appendChild(div);
-  });
-  scene.appendChild(el);
-  const forme = (cls) => { const e = document.createElementNS(SVGNS, "path"); e.setAttribute("class", cls); return e; };
-  const tache = forme("tache"), ligne = forme("lien");
-  calqueTaches.append(tache);         // patates au-dessus des liens
-  calqueLiens.append(ligne);
-  return { g, el, tache, ligne, graine: hash(g.titre) };
-});
-
-function bordVers(r, cx, cy) {
-  // Point du bord de la grappe (ellipse inscrite) dans la direction du centre de la page
-  const gx = r.left + r.width / 2, gy = r.top + r.height / 2;
-  const dx = cx - gx, dy = cy - gy, a = r.width / 2, b = r.height / 2;
-  const t = 1 / Math.sqrt((dx * dx) / (a * a) + (dy * dy) / (b * b));
-  return [gx + dx * t, gy + dy * t];
-}
-
-// --- Dessin « à main levée » : formes irrégulières, mais stables (aléa à graine fixe par grappe) ---
+// Aléa à graine fixe (formes stables d'un affichage à l'autre)
 function hash(t) { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 function alea(graine) { let a = graine; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const pictosHTML = (p, cls = "") => p.map(n => `<img src="${PICTOS}picto-${n}.svg" alt=""${cls}>`).join("");
+const pluriel = n => `${n} entreprise${n > 1 ? "s" : ""}`;
 
-function courbeFermee(pts) {
-  // Catmull-Rom -> Bézier : contour lisse passant par tous les points
-  const n = pts.length; let d = `M${pts[0][0]},${pts[0][1]}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    d += `C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
-  }
-  return d;
-}
-
-function patate(cx, cy, a, b, rnd, bosse) {
-  // Ellipse cabossée : 9 points, rayon et angle légèrement décalés au hasard
-  const n = 9, pts = [], rot = (rnd() - .5) * .5;
-  for (let i = 0; i < n; i++) {
-    const t = rot + (i + (rnd() - .5) * .5) / n * 2 * Math.PI, r = 1 + (rnd() - .5) * bosse;
-    pts.push([cx + Math.cos(t) * a * r, cy + Math.sin(t) * b * r]);
-  }
-  return courbeFermee(pts);
-}
-
-function tacheEncre(cx, cy, a, b, rnd, k) {
-  // Tache : grosse forme très cabossée (13 points) + 2 ou 3 gouttelettes détachées autour
-  const n = 13, pts = [], rot = rnd() * 2 * Math.PI;
-  for (let i = 0; i < n; i++) {
-    const t = rot + (i + (rnd() - .5) * .6) / n * 2 * Math.PI;
-    const r = 1.02 + (rnd() - .5) * .22 + (i % 3 === 0 ? (rnd() - .3) * .12 : 0);
-    pts.push([cx + Math.cos(t) * a * r, cy + Math.sin(t) * b * r]);
-  }
-  let d = courbeFermee(pts);
-  const gouttes = 2 + Math.floor(rnd() * 2);
-  for (let j = 0; j < gouttes; j++) {
-    const t = rnd() * 2 * Math.PI, e = 1.12 + rnd() * .1, q = (3 + rnd() * 6) * k;
-    d += pointMain(cx + Math.cos(t) * a * e, cy + Math.sin(t) * b * e, q, rnd);
-  }
-  return d;
-}
-
-function traitCrayon(cx, cy, a, b, rnd) {
-  // Contour au crayon qui ne se referme pas tout à fait (un peu plus d'un tour, qui déborde)
-  const pts = [], debut = rnd() * 2 * Math.PI, tour = 2 * Math.PI * (0.9 + rnd() * .15), n = 28;
-  for (let i = 0; i <= n; i++) {
-    const t = debut + tour * i / n, r = 1.04 + (rnd() - .5) * .07 + .03 * Math.sin(i * 1.7);
-    pts.push([cx + Math.cos(t) * a * r, cy + Math.sin(t) * b * r]);
-  }
-  let d = `M${pts[0][0]},${pts[0][1]}`;
-  for (let i = 1; i < pts.length - 1; i++) {
-    const m = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2];
-    d += `Q${pts[i][0]},${pts[i][1]} ${m[0]},${m[1]}`;
-  }
-  return d;
-}
-
-function enveloppe(pts) {
-  // Enveloppe convexe (chaîne monotone)
-  pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const bas = [], haut = [];
-  for (const p of pts) { while (bas.length > 1 && x(bas[bas.length - 2], bas[bas.length - 1], p) <= 0) bas.pop(); bas.push(p); }
-  for (const p of pts.reverse()) { while (haut.length > 1 && x(haut[haut.length - 2], haut[haut.length - 1], p) <= 0) haut.pop(); haut.push(p); }
-  return bas.slice(0, -1).concat(haut.slice(0, -1));
-}
-
-function patateAutour(boites, rnd) {
-  // Patate : enveloppe des éléments (avec marge), rééchantillonnée en 16 points légèrement bousculés, puis lissée
-  const M = 9, pts = [];
-  boites.forEach(b => { pts.push([b.l - M, b.t - M], [b.r + M, b.t - M], [b.r + M, b.b + M], [b.l - M, b.b + M]); });
-  const env = enveloppe(pts), n = env.length;
-  const seg = env.map((p, i) => Math.hypot(env[(i + 1) % n][0] - p[0], env[(i + 1) % n][1] - p[1]));
-  const L = seg.reduce((a, b) => a + b, 0), N = 11, gx = pts.reduce((s, p) => s + p[0], 0) / pts.length,
-        gy = pts.reduce((s, p) => s + p[1], 0) / pts.length, sortie = [];
-  let i = 0, acc = 0;
-  for (let k = 0; k < N; k++) {
-    const cible = k * L / N;
-    while (acc + seg[i] < cible) { acc += seg[i]; i++; }
-    const u = (cible - acc) / seg[i], a = env[i], b = env[(i + 1) % n];
-    let px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u;
-    const dx = px - gx, dy = py - gy, d = Math.hypot(dx, dy) || 1, e = (rnd() - .3) * 6;
-    sortie.push([px + dx / d * e, py + dy / d * e]);
-  }
-  return courbeFermee(sortie);
-}
-
-function lienCourbe(x1, y1, x2, y2, rnd) {
-  // Trait légèrement arqué, avec une petite ondulation
-  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
-  const c1 = .08 * L * (rnd() - .5) * 2, c2 = .06 * L * (rnd() - .5) * 2;
-  return `M${x1},${y1}C${x1 + dx / 3 + nx * c1},${y1 + dy / 3 + ny * c1} ${x1 + 2 * dx / 3 + nx * c2},${y1 + 2 * dy / 3 + ny * c2} ${x2},${y2}`;
-}
-
-function pointMain(x, y, r, rnd) {
-  const pts = []; for (let i = 0; i < 6; i++) { const t = i / 6 * 2 * Math.PI; const q = r * (1 + (rnd() - .5) * .5);
-    pts.push([x + Math.cos(t) * q, y + Math.sin(t) * q]); }
-  return courbeFermee(pts);
-}
+// ---------- Vue d'ensemble ----------
+const familles = GALAXIE.familles.map(f => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "famille";
+  b.setAttribute("aria-haspopup", "dialog");
+  b.innerHTML = `${f.pictos.length ? `<span class="pictos">${pictosHTML(f.pictos)}</span>` : ""}
+    <span class="texte"><span class="nom">${f.titre}</span><span class="nb">${pluriel(f.entreprises.length)}</span></span>`;
+  // Patate : coins arrondis irréguliers, tirés au hasard (graine = titre)
+  const r = alea(hash(f.titre)), v = () => 38 + Math.round(r() * 24);
+  b.style.borderRadius = `${v()}% ${v()}% ${v()}% ${v()}% / ${v()}% ${v()}% ${v()}% ${v()}%`;
+  b.addEventListener("click", () => ouvrir(f, b));
+  const lien = document.createElementNS(SVGNS, "path");
+  b.addEventListener("mouseenter", () => lien.classList.add("actif"));
+  b.addEventListener("mouseleave", () => lien.classList.remove("actif"));
+  liens.appendChild(lien); scene.appendChild(b);
+  return { f, b, lien, rnd: alea(hash(f.titre) + 1) };
+});
 
 function placer() {
-  // Coordonnées relatives à la scène
-  const sr = scene.getBoundingClientRect(), W = sr.width, H = sr.height, cx = W / 2, cy = H / 2;
-  const radial = (w, h, a) => Math.abs(Math.cos(a)) * w / 2 + Math.abs(Math.sin(a)) * h / 2;   // demi-épaisseur dans la direction a
-  const tangent = (w, h, a) => Math.abs(Math.sin(a)) * w / 2 + Math.abs(Math.cos(a)) * h / 2;  // demi-largeur le long de l'arc
-  const tous = [], fam = [];
-  grappes.forEach(({ g, el, tache, ligne, graine }) => {
-    const ent = el.querySelector(".entete");
-    const ex = g.x * W, ey = g.y * H, ao0 = Math.atan2(ey - cy, ex - cx);   // ao0 = direction opposée à la caricature
-    const ao = g.dir !== undefined ? g.dir * Math.PI / 180 : ao0;   // dir = côté où poser les logos (degrés, 0 = droite, 90 = bas)
-    // Illustration entre le titre et la caricature (au-dessus, au-dessous ou sur le côté)
-    const cote = Math.abs(Math.cos(ao0)) > .75;
-    ent.style.flexDirection = cote ? (Math.cos(ao0) > 0 ? "row-reverse" : "row") : (Math.sin(ao0) > 0 ? "column-reverse" : "column");
-    const h2 = ent.querySelector("h2");
-    h2.style.maxWidth = "5.5em"; h2.style.whiteSpace = "normal"; h2.style.textWrap = "balance";
-    const ew = ent.offsetWidth, eh = ent.offsetHeight, poses = [[ent, ex, ey]];
-    // Logos en arcs concentriques autour du titre, centrés sur la direction ao, sur ARC degrés au plus
-    let reste = [...el.querySelectorAll(".logo")], dec = 0, garde = 0;
-    while (reste.length && garde++ < 6) {
-      const ep = Math.max(...reste.map(l => radial(l.offsetWidth, l.offsetHeight, ao)));
-      const rho = radial(ew, eh, ao) + 7 + dec + ep;   // rayon moyen de l'arc
-      const larg = l => (2 * tangent(l.offsetWidth, l.offsetHeight, ao) + 9) / rho;
-      const pris = []; let tot = 0;
-      for (const l of reste) { const d = larg(l); if (pris.length && tot + d > ARC * Math.PI / 180) break; pris.push(l); tot += d; }
-      reste = reste.slice(pris.length);
-      let a = ao - tot / 2;
-      pris.forEach(l => {
-        const d = larg(l), ta = a + d / 2; a += d;
-        const r = radial(ew, eh, ta) + 7 + dec + radial(l.offsetWidth, l.offsetHeight, ta);
-        poses.push([l, ex + Math.cos(ta) * r, ey + Math.sin(ta) * r]);
-      });
-      dec += 2 * ep + 5;
-    }
-    // Grappe qui dépasse de la scène : décalée en bloc vers l'intérieur
-    const bx = poses.map(([e, x, y]) => [x - e.offsetWidth / 2, y - e.offsetHeight / 2, x + e.offsetWidth / 2, y + e.offsetHeight / 2]);
-    const m = 6, dx = Math.max(0, m - Math.min(...bx.map(b => b[0]))) - Math.max(0, Math.max(...bx.map(b => b[2])) - (W - m)),
-          dy = Math.max(0, m - Math.min(...bx.map(b => b[1]))) - Math.max(0, Math.max(...bx.map(b => b[3])) - (H - m));
-    poses.forEach(([e, x, y], i) => tous.push({ e, f: el, entete: i === 0, x: x + dx, y: y + dy,
-      w: e.offsetWidth, h: e.offsetHeight }));
-    fam.push({ el, tache, ligne, graine });
-  });
-  // Écartement : deux éléments qui se chevauchent sont poussés l'un loin de l'autre (plus d'espace entre
-  // deux familles qu'au sein d'une famille) ; tout reste dans la scène et hors de la caricature.
-  const car = { x: cx, y: cy, w: caric.offsetWidth + 10, h: caric.offsetHeight + 6, fixe: true };
-  for (let it = 0; it < 200; it++) {
-    let bouge = false;
-    for (let i = 0; i < tous.length; i++) {
-      const A = tous[i];
-      for (let j = i + 1; j <= tous.length; j++) {
-        const B = j < tous.length ? tous[j] : car;
-        const marge = B.fixe ? 4 : (A.f === B.f ? 4 : 16);
-        const ox = (A.w + B.w) / 2 + marge - Math.abs(A.x - B.x), oy = (A.h + B.h) / 2 + marge - Math.abs(A.y - B.y);
-        if (ox <= 0 || oy <= 0) continue;
-        bouge = true;
-        const pA = B.fixe ? 1 : (A.entete && !B.entete ? .25 : !A.entete && B.entete ? .75 : .5);   // les titres bougent moins
-        if (ox < oy) { const s = Math.sign(A.x - B.x) || 1; A.x += s * ox * pA; if (!B.fixe) B.x -= s * ox * (1 - pA); }
-        else         { const s = Math.sign(A.y - B.y) || 1; A.y += s * oy * pA; if (!B.fixe) B.y -= s * oy * (1 - pA); }
-      }
-      A.x = Math.min(Math.max(A.x, A.w / 2 + 4), W - A.w / 2 - 4);
-      A.y = Math.min(Math.max(A.y, A.h / 2 + 4), H - A.h / 2 - 4);
-    }
-    if (!bouge) break;
-  }
-  tous.forEach(o => o.e.style.transform = `translate(${o.x - o.w / 2}px, ${o.y - o.h / 2}px)`);
-  fam.forEach(({ el, tache, ligne, graine }) => {
-    const mes = tous.filter(o => o.f === el), en = mes.find(o => o.entete), rnd = alea(graine);
-    tache.setAttribute("d", patateAutour(mes.map(o => ({ l: o.x - o.w / 2, r: o.x + o.w / 2, t: o.y - o.h / 2, b: o.y + o.h / 2 })), rnd));
-    ligne.setAttribute("d", lienCourbe(cx, cy, en.x, en.y, rnd));
+  const etroit = scene.clientWidth < ETROIT;
+  scene.classList.toggle("etroit", etroit);
+  if (etroit) { familles.forEach(({ b }) => { b.style.left = b.style.top = ""; }); return; }
+  const W = scene.clientWidth, H = scene.clientHeight, cx = W / 2, cy = H / 2;
+  // Deux ellipses en quinconce, dans l'ordre de l'infographie, en partant du haut (Holdings) dans le sens des aiguilles
+  const n = familles.length, iH = familles.findIndex(o => o.f.titre === "Holdings");
+  familles.forEach(({ b, lien, f }, i) => {
+    const k = (i - iH + n) % n, a = -Math.PI / 2 + k / n * 2 * Math.PI;
+    const ext = k % 2 === 1, bw = b.offsetWidth, bh = b.offsetHeight;
+    const rx = (ext ? W / 2 - 4 : W * .31) - bw / 2, ry = (ext ? H / 2 - 4 : H * .33) - bh / 2;
+    const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+    b.style.left = x + "px"; b.style.top = y + "px";
+    const r = alea(hash(f.titre) + 7), dx = x - cx, dy = y - cy, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const c1 = .08 * L * (r() - .5) * 2, c2 = .06 * L * (r() - .5) * 2;
+    lien.setAttribute("d", `M${cx},${cy}C${cx + dx / 3 + nx * c1},${cy + dy / 3 + ny * c1} ${cx + 2 * dx / 3 + nx * c2},${cy + 2 * dy / 3 + ny * c2} ${x},${y}`);
   });
 }
-addEventListener("resize", () => {
-  document.querySelectorAll(".logo img").forEach(img => tailleLogo(img, img.parentElement));
-  placer();
-});
+
+// ---------- Panneau d'une famille ----------
+const panneau = document.getElementById("panneau"), cartes = document.getElementById("cartes");
+let declencheur = null;
+function ouvrir(f, bouton) {
+  declencheur = bouton;
+  document.getElementById("pan-titre").textContent = f.titre;
+  document.getElementById("pan-nb").textContent = pluriel(f.entreprises.length);
+  document.getElementById("pan-pictos").innerHTML = pictosHTML(f.pictos);
+  cartes.innerHTML = "";
+  f.entreprises.forEach(e => {
+    const li = document.createElement("li");
+    li.className = "carte";
+    const logo = e.logo ? `<img src="${LOGOS}${e.logo}" alt="">` : `<span class="sans">logo non disponible</span>`;
+    li.innerHTML = `<div class="carte-logo">${logo}</div><p class="carte-nom"></p><p class="carte-detail"></p>`;
+    li.querySelector(".carte-nom").textContent = e.nom;
+    li.querySelector(".carte-detail").textContent = e.type + (e.via ? ` · via ${e.via}` : "");
+    if (e.statut) { const s = document.createElement("span"); s.className = "carte-statut"; s.textContent = e.statut; li.appendChild(s); }
+    cartes.appendChild(li);
+  });
+  panneau.hidden = false;
+  cartes.scrollTop = 0;
+  document.getElementById("fermer").focus();
+}
+function fermer() { panneau.hidden = true; if (declencheur) declencheur.focus(); }
+document.getElementById("fermer").addEventListener("click", fermer);
+addEventListener("keydown", e => { if (e.key === "Escape" && !panneau.hidden) fermer(); });
+
+addEventListener("resize", placer);
+document.fonts.ready.then(placer);
 placer();
+// Lien direct vers une famille : …/#Presse ouvre le panneau de la Presse
+const demande = decodeURIComponent(location.hash.slice(1));
+const cible = familles.find(o => o.f.titre === demande);
+if (cible) ouvrir(cible.f, cible.b);
 </script>
 </body>
 </html>

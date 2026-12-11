@@ -4,15 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Aperçu : galaxie Bolloré dans la colonne d'un article Vert</title>
+<title>Aperçu : galaxie Bolloré dans un article Vert (ordinateur et téléphone)</title>
 <style>
   body { margin: 0; background: #e9e9e9; }
   /* Box = colonne d'un article vert.eco (619 px), hauteur de l'infographie habillage compris */
-  .box { width: 619px; max-width: calc(100% - 40px); height: 612px; margin: 40px auto; background: #fff; box-shadow: 0 0 0 1px #ccc; }
+  .boxes { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; align-items: flex-start; margin: 40px 20px; }
+  .box { height: 740px; background: #fff; box-shadow: 0 0 0 1px #ccc; }
   .box iframe { display: block; width: 100%; height: 100%; border: 0; }
+  p { margin: 0 0 6px; font: 13px Arial, sans-serif; color: #555; }
 </style>
 </head>
 <body>
-<div class="box"><iframe src="./" title="Galaxie Bolloré"></iframe></div>
+<div class="boxes">
+  <div><p>Colonne d'article, ordinateur (619 px)</p><div class="box" style="width:619px"><iframe src="./" title="Galaxie Bolloré"></iframe></div></div>
+  <div><p>Téléphone (350 px)</p><div class="box" style="width:350px"><iframe src="./" title="Galaxie Bolloré (téléphone)"></iframe></div></div>
+</div>
 </body>
 </html>
