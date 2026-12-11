@@ -337,7 +337,7 @@ window.GALAXIE = {
    "pictos": [
     "edition"
    ],
-   "mention": "+50 maisons d'édition",
+   "mention": "+ de 50 maisons d'édition",
    "entreprises": [
     {
      "nom": "Hachette Livre",
