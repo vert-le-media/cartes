@@ -115,13 +115,6 @@ window.GALAXIE = {
      "type": "Chaîne de télévision",
      "via": "",
      "statut": ""
-    },
-    {
-     "nom": "C8",
-     "logo": "c8.svg",
-     "type": "Chaîne de télévision",
-     "via": "",
-     "statut": "autorisation TNT non renouvelée"
     }
    ]
   },
