@@ -6,8 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxie Bolloré | Vert</title>
 <!-- v15 interactive : la galaxie complète (disposition de la v13, reprise de l'infographie de l'Observatoire) sur un « monde »
-     de 1000 × 780 px dans lequel on se déplace (glisser) et on zoome (molette, pincement, boutons) ; un clic sur un logo
-     ouvre sa fiche. Données : donnees.js (06_scripts/05_donnees_interactif.py). -->
+     de 1240 × 960 px dans lequel on se déplace (glisser) et on zoome (molette, pincement, boutons) ; données : donnees.js (06_scripts/05_donnees_interactif.py). -->
 <style>
   @font-face { font-family: "Vend Sans"; font-weight: 300; src: url("polices/VendSans-Light.ttf") format("truetype"); }
   @font-face { font-family: "Vend Sans"; font-weight: 400; src: url("polices/VendSans-Regular.ttf") format("truetype"); }
@@ -33,7 +32,7 @@
   #scene { position: relative; flex: 1; min-height: 300px; overflow: hidden; border-radius: 4px; background: #fff;
     cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
   #scene.saisi { cursor: grabbing; }
-  #monde { position: absolute; left: 0; top: 0; width: 1000px; height: 780px; transform-origin: 0 0; }
+  #monde { position: absolute; left: 0; top: 0; width: 1240px; height: 960px; transform-origin: 0 0; }
   #liens { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   #liens .lien { fill: none; stroke: var(--menthe); stroke-width: 2.2; stroke-linecap: round; }
   #liens .tache { fill: var(--menthe-pale); stroke: #fff; stroke-width: 4; }
@@ -45,9 +44,7 @@
   .entete .pictos img { height: 42px; width: auto; display: block; }
   .entete h2 { margin: 0; font: 500 26px/1 "Bricolage Titres", "Vend Sans", sans-serif; color: var(--vert-fonce);
     text-align: center; max-width: 5.5em; text-wrap: balance; }
-  .logo { display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer;
-    border-radius: 4px; }
-  .logo:hover, .logo:focus-visible, .logo.actif { outline: 2px solid var(--menthe); outline-offset: 3px; }
+  .logo { display: flex; align-items: center; justify-content: center; }
   .logo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; pointer-events: none; }
   .logo.sans-logo { font: 400 19px/1.3 "Vend Sans", sans-serif; color: #000; white-space: nowrap; padding: 2px 7px;
     border: 1.5px dashed #999; }
@@ -58,14 +55,6 @@
     font: 400 20px/1 "Vend Sans", sans-serif; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
   .zoom button:hover, .zoom button:focus-visible { background: var(--menthe-pale); }
 
-  /* Fiche d'une entreprise */
-  .fiche { position: absolute; z-index: 5; width: max-content; max-width: min(250px, calc(100% - 16px)); pointer-events: none;
-    background: #fff; border: 1px solid #dfe5e6; border-radius: 6px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
-  .fiche[hidden] { display: none; }
-  .fiche-nom { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.25; }
-  .fiche-detail { margin: 2px 0 0; font-size: 13px; line-height: 1.35; }
-  .fiche-statut { display: inline-block; margin-top: 4px; font-size: 12px; line-height: 1.3; padding: 1px 6px; border-radius: 3px;
-    background: #fdf0e9; color: #8a3a17; }
 
   @keyframes tremble {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
@@ -81,10 +70,10 @@
 <body>
 <div class="habillage">
   <h3 class="hab-titre">L'empire médiatique de Vincent Bolloré</h3>
-  <p class="hab-consigne">Déplacez-vous en faisant glisser, zoomez avec les boutons, la molette ou deux doigts. Cliquez sur un logo pour en savoir plus.</p>
+  <p class="hab-consigne">Déplacez-vous en faisant glisser, zoomez avec les boutons, la molette ou deux doigts.</p>
   <div id="scene">
     <div id="monde">
-      <svg id="liens" viewBox="0 0 1000 780" aria-hidden="true"></svg>
+      <svg id="liens" viewBox="0 0 1240 960" aria-hidden="true"></svg>
       <div class="bollore"><img src="bollore.png" alt="Caricature de Vincent Bolloré"></div>
     </div>
     <div class="zoom">
@@ -92,7 +81,6 @@
       <button id="z-moins" type="button" title="Dézoomer" aria-label="Dézoomer">−</button>
       <button id="z-reset" type="button" title="Vue d'ensemble" aria-label="Vue d'ensemble">⤢</button>
     </div>
-    <div class="fiche" id="fiche" role="status" hidden></div>
   </div>
   <footer class="hab-pied">
     <span class="hab-source">Source&nbsp;: Observatoire des multinationales, décembre 2026<br>Infographie&nbsp;: Sébastien Eid/Vert</span>
@@ -103,7 +91,7 @@
 <script src="donnees.js"></script>
 <script>
 const LOGOS = "logos/", PICTOS = "pictos/";
-const W = 1000, H = 780;   // taille du monde
+const W = 1240, H = 960;   // taille du monde (agrandi le 2026-12-11 pour décoller les patates)
 // Position du titre de chaque famille (fraction du monde), reprise de la v13 ; dir = côté où poser les logos (degrés, 0 = droite, 90 = bas)
 const POSITIONS = {
   "Production": { x: .15, y: .14 }, "Cinéma": { x: .35, y: .11 }, "Holdings": { x: .56, y: .18 }, "Télévision": { x: .80, y: .18, dir: -25 },
@@ -112,10 +100,11 @@ const POSITIONS = {
   "Distribution": { x: .40, y: .70, dir: 90 }, "Édition": { x: .18, y: .80 }, "Musique": { x: .13, y: .62 }, "Jeux vidéo": { x: .17, y: .51 },
   "École de journalisme": { x: .18, y: .39 }, "Streaming": { x: .27, y: .27 },
 };
-const ARC = 160;   // ouverture maximale d'un arc de logos autour du titre (degrés)
+const ARC = 160;
+const ECART_FAMILLES = 54;   // espace minimal entre deux éléments de familles différentes (px du monde) : patates bien séparées   // ouverture maximale d'un arc de logos autour du titre (degrés)
 
 const scene = document.getElementById("scene"), monde = document.getElementById("monde");
-const liens = document.getElementById("liens"), caric = document.querySelector(".bollore"), fiche = document.getElementById("fiche");
+const liens = document.getElementById("liens"), caric = document.querySelector(".bollore");
 const SVGNS = "http://www.w3.org/2000/svg";
 const calqueLiens = document.createElementNS(SVGNS, "g"), calqueTaches = document.createElementNS(SVGNS, "g");
 liens.append(calqueLiens, calqueTaches);
@@ -139,16 +128,10 @@ const grappes = GALAXIE.familles.map(f => {
   ent.querySelectorAll("img").forEach(i => i.onload = placer);
   monde.appendChild(ent);
   const logos = f.entreprises.map(e => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "logo"; b.setAttribute("aria-label", e.nom);
-    b._e = e;
+    const b = document.createElement("div");
+    b.className = "logo";
     if (!e.logo) { b.className = "logo sans-logo"; b.textContent = e.nom.split(" (")[0]; }
-    else { const img = new Image(); img.alt = ""; img.src = LOGOS + e.logo; img.onload = () => { tailleLogo(img, b); placer(); }; b.appendChild(img); }
-    b.addEventListener("click", ev => { if (!glisse) montrerFiche(b); });
-    b.addEventListener("mouseenter", () => { if (!saisie) montrerFiche(b); });
-    b.addEventListener("mouseleave", () => { if (!b.classList.contains("fixe")) cacherFiche(); });
-    b.addEventListener("focus", () => montrerFiche(b));
-    b.addEventListener("blur", cacherFiche);
+    else { const img = new Image(); img.alt = e.nom; img.src = LOGOS + e.logo; img.onload = () => { tailleLogo(img, b); placer(); }; b.appendChild(img); }
     monde.appendChild(b);
     return b;
   });
@@ -244,7 +227,7 @@ function placer() {
       const A = tous[i];
       for (let j = i + 1; j <= tous.length; j++) {
         const B = j < tous.length ? tous[j] : car;
-        const marge = B.fixe ? 6 : (A.gr === B.gr ? 6 : 24);
+        const marge = B.fixe ? 6 : (A.gr === B.gr ? 6 : ECART_FAMILLES);
         const ox = (A.w + B.w) / 2 + marge - Math.abs(A.x - B.x), oy = (A.h + B.h) / 2 + marge - Math.abs(A.y - B.y);
         if (ox <= 0 || oy <= 0) continue;
         bouge = true;
@@ -280,18 +263,18 @@ function vueInitiale() {
   const ajuste = Math.min(Vw / W, Vh / H);
   sMin = ajuste * .9;
   // Ordinateur : toute la galaxie ; téléphone : plus grand, centré sur la caricature (on se déplace pour voir le reste)
-  vue.s = Vw < 560 ? Math.max(ajuste, Vh / H * .8) : ajuste * .93;   // .93 : marge pour ne rien cacher sous les boutons
+  vue.s = Vw < 560 ? Math.max(ajuste, Vh / H * 1.05) : ajuste * .93;   // .93 : marge pour ne rien cacher sous les boutons
   vue.x = (Vw - W * vue.s) / 2; vue.y = (Vh - H * vue.s) / 2;
   appliquer();
 }
 function zoomer(f, px = scene.clientWidth / 2, py = scene.clientHeight / 2) {
   const s = Math.min(Math.max(vue.s * f, sMin), sMax), k = s / vue.s;
   vue.x = px - (px - vue.x) * k; vue.y = py - (py - vue.y) * k; vue.s = s;
-  cacherFiche(); appliquer();
+  appliquer();
 }
 document.getElementById("z-plus").onclick = () => zoomer(1.4);
 document.getElementById("z-moins").onclick = () => zoomer(1 / 1.4);
-document.getElementById("z-reset").onclick = () => { cacherFiche(); vueInitiale(); };
+document.getElementById("z-reset").onclick = vueInitiale;
 scene.addEventListener("wheel", e => {
   e.preventDefault();
   const r = scene.getBoundingClientRect();
@@ -312,10 +295,10 @@ addEventListener("pointermove", e => {
     const [a, b] = [...pointeurs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
     const mx = saisie.m.x - r.left, my = saisie.m.y - r.top, s = Math.min(Math.max(saisie.s * d / saisie.d, sMin), sMax), k = s / saisie.s;
     vue.s = s; vue.x = mx - (mx - saisie.vx) * k; vue.y = my - (my - saisie.vy) * k;
-    glisse = true; cacherFiche(); appliquer(); return;
+    glisse = true; appliquer(); return;
   }
   const dx = e.clientX - saisie.x, dy = e.clientY - saisie.y;
-  if (!glisse && Math.hypot(dx, dy) > 5) { glisse = true; scene.classList.add("saisi"); cacherFiche(); }
+  if (!glisse && Math.hypot(dx, dy) > 5) { glisse = true; scene.classList.add("saisi"); }
   if (glisse) { vue.x = saisie.vx + dx; vue.y = saisie.vy + dy; appliquer(); }
 });
 const lacher = e => {
@@ -324,25 +307,6 @@ const lacher = e => {
   else { const [a] = [...pointeurs.values()]; saisie = { x: a.x, y: a.y, vx: vue.x, vy: vue.y, s: vue.s, d: null }; }
 };
 addEventListener("pointerup", lacher); addEventListener("pointercancel", lacher);
-scene.addEventListener("click", e => { if (!e.target.closest(".logo") && !glisse) cacherFiche(); });
-
-// ---------- Fiche d'une entreprise ----------
-function montrerFiche(b) {
-  const e = b._e;
-  document.querySelectorAll(".logo.actif").forEach(l => l.classList.remove("actif", "fixe"));
-  b.classList.add("actif", "fixe");
-  fiche.innerHTML = `<p class="fiche-nom"></p><p class="fiche-detail"></p>`;
-  fiche.querySelector(".fiche-nom").textContent = e.nom;
-  fiche.querySelector(".fiche-detail").textContent = e.type + (e.via ? ` · via ${e.via}` : "");
-  if (e.statut) { const s = document.createElement("span"); s.className = "fiche-statut"; s.textContent = e.statut; fiche.appendChild(s); }
-  fiche.hidden = false;
-  const r = b.getBoundingClientRect(), sr = scene.getBoundingClientRect();
-  let x = r.left - sr.left + r.width / 2 - fiche.offsetWidth / 2, y = r.bottom - sr.top + 8;
-  if (y + fiche.offsetHeight > sr.height - 4) y = r.top - sr.top - fiche.offsetHeight - 8;
-  fiche.style.left = Math.min(Math.max(x, 4), sr.width - fiche.offsetWidth - 4) + "px";
-  fiche.style.top = Math.max(y, 4) + "px";
-}
-function cacherFiche() { fiche.hidden = true; document.querySelectorAll(".logo.actif").forEach(l => l.classList.remove("actif", "fixe")); }
 
 addEventListener("resize", vueInitiale);
 document.fonts.ready.then(() => { placer(); vueInitiale(); });
