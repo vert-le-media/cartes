@@ -9,7 +9,7 @@
   html, body { margin:0; background:#fff; }
   /* largeur bloquée à 350 px, hauteur = celle de l'image (350 × 470) */
   .mc { position:relative; width:350px; margin:0 auto; }
-  .mc img { display:block; width:350px; height:auto; aspect-ratio:1459/1959; user-select:none; -webkit-user-drag:none; }
+  .mc img { display:block; width:350px; height:auto; aspect-ratio:1050/1410; user-select:none; -webkit-user-drag:none; }
   /* flèches posées sur la carte, au milieu de la hauteur : rond noir, flèche blanche */
   .mc button { position:absolute; top:50%; transform:translateY(-50%); width:36px; height:36px; border-radius:50%;
                border:0; background:rgba(0,0,0,.45); color:#fff; cursor:pointer; display:grid; place-items:center; padding:0; }
@@ -22,7 +22,7 @@
 </head>
 <body>
 <div class="mc">
-  <img id="carte" src="971_guadeloupe.webp" width="1459" height="1959" alt="Carte : Guadeloupe">
+  <img id="carte" src="971_guadeloupe.webp" width="1050" height="1410" alt="Carte : Guadeloupe">
   <button id="prec" type="button" aria-label="Carte précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="suiv" type="button" aria-label="Carte suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -43,8 +43,9 @@ const CARTES = [
   {src:"988_nouvelle-caledonie.webp", nom:"Nouvelle-Calédonie"}
 ];
 const img = document.getElementById("carte");
-// toutes les images chargées d'avance : le changement est instantané, sans transition
-CARTES.forEach(c => { const i = new Image(); i.src = c.src; });
+// les autres images chargées d'avance une fois la première affichée : changement instantané, sans transition
+const precharger = () => CARTES.slice(1).forEach(c => { const i = new Image(); i.src = c.src; });
+if (img.complete) precharger(); else img.addEventListener("load", precharger, {once:true});
 let n = 0;
 function aller(d) {
   n = (n + d + CARTES.length) % CARTES.length;       // en boucle
