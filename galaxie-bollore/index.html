@@ -195,8 +195,7 @@ function placer() {
     const { g, ent, logos } = gr;
     const ex = g.x * W, ey = g.y * H, ao0 = Math.atan2(ey - cy, ex - cx);
     const ao = g.dir !== undefined ? g.dir * Math.PI / 180 : ao0;
-    const cote = Math.abs(Math.cos(ao0)) > .75;   // illustration entre le titre et la caricature
-    ent.style.flexDirection = cote ? (Math.cos(ao0) > 0 ? "row-reverse" : "row") : (Math.sin(ao0) > 0 ? "column-reverse" : "column");
+    ent.style.flexDirection = "column-reverse";   // illustration au-dessus, nom de la famille dessous (2026-12-11)
     const ew = ent.offsetWidth, eh = ent.offsetHeight, poses = [[ent, ex, ey]];
     let reste = logos.slice(), dec = 0, garde = 0;
     while (reste.length && garde++ < 6) {
