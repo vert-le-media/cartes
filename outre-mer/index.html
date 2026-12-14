@@ -8,8 +8,9 @@
 <style>
   html, body { margin:0; background:#fff; }
   /* largeur bloquée à 350 px, hauteur = celle de l'image (350 × 470) */
-  .mc { position:relative; width:350px; margin:0 auto; }
-  .mc img { display:block; width:350px; height:auto; aspect-ratio:1050/1410; user-select:none; -webkit-user-drag:none; }
+  /* 350 px au plus, mais se resserre si la colonne de l'article est plus étroite (mobile : ~320 px) */
+  .mc { position:relative; width:100%; max-width:350px; margin:0 auto; }
+  .mc img { display:block; width:100%; height:auto; aspect-ratio:1050/1410; user-select:none; -webkit-user-drag:none; }
   /* flèches posées sur la carte, au milieu de la hauteur : rond noir, flèche blanche */
   .mc button { position:absolute; top:50%; transform:translateY(-50%); width:36px; height:36px; border-radius:50%;
                border:0; background:rgba(0,0,0,.45); color:#fff; cursor:pointer; display:grid; place-items:center; padding:0; }
