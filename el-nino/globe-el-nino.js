@@ -140,11 +140,19 @@ void main(){vec2 px=(uv-.5)*res;px.y-=dec;vec2 q=px/R;float rr=length(q),rp=rr*R
   gl.uniform2f(pg.u('res'),W,H);gl.uniform1f(pg.u('m'),G.m);gl.uniform1f(pg.u('R'),W/2.24*G.zoom*(1-G.m)+W*354.816/1400*G.m);gl.uniform1f(pg.u('k0'),G.k);gl.uniform1f(pg.u('lon'),G.lon*rad);gl.uniform1f(pg.u('lat'),G.lat*rad);gl.uniform1f(pg.u('z'),G.zones);gl.uniform1f(pg.u('dec'),(G.dec*(1-G.m)+1.5/1650*G.m)*H);gl.uniform1f(pg.u('dp'),W/562);gl.uniform1i(pg.u('dbg'),G.dbg|0);gl.uniform4fv(pg.u('sais'),G.sais);gl.drawArrays(gl.TRIANGLES,0,3);G.placer()};G.placer=pictos(c);
  dessinerGlobe=()=>{if(!prevu){prevu=1;requestAnimationFrame(rendre)}};rendre();
  // glisser, inertie, pincer pour zoomer (comme le globe des jets) ; à la souris on tourne dans les deux sens
- const pts=new Map;let ecart=0,tp=0;const deg=()=>57.3/(c.clientWidth/2.24*G.zoom),bl=f=>Math.max(-65,Math.min(65,f)),span=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ const pts=new Map;let ecart=0,tp=0,verrou=0;const deg=()=>57.3/(c.clientWidth/2.24*G.zoom),bl=f=>Math.max(-65,Math.min(65,f)),span=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
  c.onpointerdown=e=>{if(etape!=1)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});G.tourne=G.vl=G.vf=0;G.ret=null;tp=G.actif=performance.now();if(pts.size==2)ecart=span();c.setPointerCapture(e.pointerId);c.classList.add('prise');aide('')};
- c.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p||etape!=1)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ c.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p||etape!=1||e.pointerType=='touch'&&verrou!=1)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(pts.size>1){const s=span();if(ecart)G.zoom=Math.max(1,Math.min(3,G.zoom*s/ecart));ecart=s}else{const k=deg(),t=performance.now(),dt=Math.max(8,t-tp);tp=t;const l=-dx*k,f=dy*k;G.lon+=l;G.lat=bl(G.lat+f);G.vl=l*16.7/dt;G.vf=f*16.7/dt}dessinerGlobe()};
  c.onpointerup=c.onpointercancel=e=>{if(pts.delete(e.pointerId))G.actif=performance.now();if(performance.now()-tp>90)G.vl=G.vf=0;if(!pts.size)c.classList.remove('prise')};
+ // au doigt, le premier mouvement décide (verrou) : plutôt vertical, la page défile et le globe ne bouge pas ; sinon le globe prend la main
+ // et la page ne défile plus jusqu'au lever du doigt (touchmove annulé). Deux doigts : zoom du globe, pas de la page.
+ let t0=null;const zone=c.parentNode;
+ zone.addEventListener('touchstart',e=>{if(e.touches.length==1){t0={x:e.touches[0].clientX,y:e.touches[0].clientY};verrou=0}else verrou=1},{passive:true});
+ zone.addEventListener('touchmove',e=>{if(etape!=1&&!G.libre)return;if(e.touches.length>1)verrou=1;
+  if(!verrou&&t0){const t=e.touches[0],dx=Math.abs(t.clientX-t0.x),dy=Math.abs(t.clientY-t0.y);
+   if(!e.cancelable||dy>dx*1.2&&dy>=6){verrou=2;pts.clear();c.classList.remove('prise');G.actif=performance.now()}else if(dx>=6)verrou=1}
+  if(verrou==1&&e.cancelable)e.preventDefault()},{passive:false});
  // globes de fin (G.base) : 3 s après la dernière manipulation, le globe se redresse là où il est (latitude et zoom de départ, longitude gardée), puis la rotation reprend
  const DELAI=3000,RETOUR=1600;
  G.pas=p=>{if((etape!=1&&!G.libre)||pts.size||G.fige)return;const t=performance.now();
