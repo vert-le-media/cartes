@@ -138,3 +138,17 @@ Code d'intégration (bloc HTML personnalisé dans WordPress) :
 ```html
 <iframe src="https://vert-le-media.github.io/cartes/outre-mer/" title="Les outre-mer, territoire par territoire" width="350" height="470" style="display:block; border:0; width:350px; max-width:100%; height:470px; margin:0 auto;" scrolling="no" loading="lazy"></iframe>
 ```
+
+## 50-sites-co2
+
+Carte des 50 sites industriels qui émettent le plus de gaz à effet de serre en France en 2025 (cercles proportionnels).
+
+- Aperçu : https://vert-le-media.github.io/cartes/50-sites-co2/
+- Source : Réseau Action Climat et France Nature Environnement (rapport 2026), d'après les déclarations au marché carbone européen.
+- Fichiers générés par `2026-12_50-sites-emetteurs-co2/06_scripts/09_carte_interactive_cercles.py` : ne pas les modifier ici.
+
+Code d'intégration (bloc HTML personnalisé dans WordPress ; ajouter le script de hauteur ci-dessus s'il n'est pas déjà dans l'article) :
+
+```html
+<iframe src="https://vert-le-media.github.io/cartes/50-sites-co2/" title="Les 50 sites industriels qui émettent le plus de gaz à effet de serre en France en 2025" width="100%" height="760" style="border:0; max-width:100%;" loading="lazy"> </iframe>
+```
