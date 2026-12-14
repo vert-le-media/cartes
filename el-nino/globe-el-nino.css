@@ -35,7 +35,7 @@
 .vert-globe-nino .vn-leg i{display:inline-block;width:13px;height:13px;margin-right:2px;vertical-align:-2px;box-shadow:inset 0 0 0 1.2px #000,0 3px 0 #e3e3e3;}  /* contour noir et ombre pleine décalée, comme la légende des coupes rases */
 .vert-globe-nino .vn-leg .grille{display:grid;grid-template-columns:auto auto auto;gap:3px 14px;align-items:center;justify-items:center;flex-basis:100%;justify-content:center}
 .vert-globe-nino .vn-leg .grille b{grid-column:1/-1;font-weight:600}.vert-globe-nino .vn-leg .grille i{margin:0}.vert-globe-nino .vn-leg .grille span{text-align:center}.vert-globe-nino .vn-leg .grille span:nth-of-type(n+4){justify-self:start;text-align:left}
-.vert-globe-nino .vn-leg .trame.chaude{background:#de8c70}.vert-globe-nino .vn-leg .trame.froide{background:#68b2cf}.vert-globe-nino .vn-leg .trame.chaude.fort{background:#a02d14}.vert-globe-nino .vn-leg .trame.froide.fort{background:#23708f}.vert-globe-nino .vn-leg .trame+.trame{margin-left:3px}  /* aplats aux couleurs des conséquences (2026-12-14) */
+.vert-globe-nino .vn-leg .trame+.trame{margin-left:3px}  /* cases des trois niveaux des masses d'eau (couleurs dans le js) */
 .vert-globe-nino .vn-textes{position:relative;z-index:1;}
 /* marge haute : l'azimutale se voit seule avant l'arrivée du premier texte */
 .vert-globe-nino.vn-actif .vn-textes{padding:45vh 0 calc(var(--vn-h) + 30vh);pointer-events:none;}

@@ -13,7 +13,7 @@ const REG = {
 const src = document.currentScript && document.currentScript.src, BASE = src ? src.replace(/[^\/]*$/, '') : '';
 const LEGENDE = 96;   // hauteur réservée à la légende (= .vn-leg dans le css)
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const L2 = '<span><i class="trame chaude"></i><i class="trame chaude fort"></i>Eau chaude</span><span><i class="trame froide"></i><i class="trame froide fort"></i>Eau froide</span>';   // deux niveaux, comme les masses d'eau
+const L2 = '<span><i class="trame" style="background:#de8c70"></i><i class="trame" style="background:#bf5d42"></i><i class="trame" style="background:#a02d14"></i>Eau chaude</span><span><i class="trame" style="background:#68b2cf"></i><i class="trame" style="background:#4691af"></i><i class="trame" style="background:#23708f"></i>Eau froide</span>';   // les trois niveaux des exports, aux couleurs des conséquences
 const L1 = '<div class="grille"><b>Effets habituels d’El Niño sur le climat</b><span></span><span>1 fois sur 2 environ</span><span>plus de 6 fois sur 10</span><span>Plus sec</span><i style="background:#de8c70"></i><i style="background:#a02d14"></i><span>Plus humide</span><i style="background:#68b2cf"></i><i style="background:#23708f"></i></div>';
 // étapes : 0 azimutale, 1 globe vide, 2 Miller normale, 3 Miller El Niño, 4 globe des conséquences, 5 globe du super El Niño (zones + pictos)
 const LEG = ['', '', L2, L2, L1, ''];
@@ -147,11 +147,13 @@ void main(){vec2 px=(uv-.5)*res;px.y-=dec;vec2 q=px/R;float rr=length(q),rp=rr*R
  c.onpointerup=c.onpointercancel=e=>{if(pts.delete(e.pointerId))G.actif=performance.now();if(performance.now()-tp>90)G.vl=G.vf=0;if(!pts.size)c.classList.remove('prise')};
  // au doigt, le premier mouvement décide (verrou) : plutôt vertical, la page défile et le globe ne bouge pas ; sinon le globe prend la main
  // et la page ne défile plus jusqu'au lever du doigt (touchmove annulé). Deux doigts : zoom du globe, pas de la page.
+ // La direction seule décide : juste après un défilement, la page glisse encore sur son élan et le navigateur rend touchmove non annulable ;
+ // le globe tourne quand même (touch-action:pan-y : le navigateur ne fait pas défiler à l'horizontale ; s'il défile, il envoie pointercancel).
  let t0=null;const zone=c.parentNode;
  zone.addEventListener('touchstart',e=>{if(e.touches.length==1){t0={x:e.touches[0].clientX,y:e.touches[0].clientY};verrou=0}else verrou=1},{passive:true});
  zone.addEventListener('touchmove',e=>{if(etape!=1&&!G.libre)return;if(e.touches.length>1)verrou=1;
   if(!verrou&&t0){const t=e.touches[0],dx=Math.abs(t.clientX-t0.x),dy=Math.abs(t.clientY-t0.y);
-   if(!e.cancelable||dy>dx*1.2&&dy>=6){verrou=2;pts.clear();c.classList.remove('prise');G.actif=performance.now()}else if(dx>=6)verrou=1}
+   if(dy>dx*1.2&&dy>=6){verrou=2;pts.clear();c.classList.remove('prise');G.actif=performance.now()}else if(dx>=6)verrou=1}
   if(verrou==1&&e.cancelable)e.preventDefault()},{passive:false});
  // globes de fin (G.base) : 3 s après la dernière manipulation, le globe se redresse là où il est (latitude et zoom de départ, longitude gardée), puis la rotation reprend
  const DELAI=3000,RETOUR=1600;
@@ -169,25 +171,30 @@ async function pacifique(){const c=$('#champ'),g=gl2(c);if(!g)return;const p=pro
 uniform sampler2D base,lettres,cN,cE,fN,fE,terre;uniform float n,app,px;
 // masses d'eau (distances signées tirées des deux exports, en px du fond) : la forme normale se résorbe pendant que la forme El Niño naît ;
 // l'eau chaude s'avance d'ouest en est (front x, arrondi) ; l'eau froide glisse de sa forme normale à sa forme El Niño.
-// Rendu (2026-12-14) : comme les zones des conséquences : aplats nets à deux niveaux (bord clair, cœur foncé), couleurs de leur légende
-// (chaud #de8c70 / #a02d14, froid #68b2cf / #23708f), sans le grain du fond ; seul le contour extérieur des exports sert. Cœur : à C px du bord.
+// Rendu (2026-12-14) : les trois niveaux de couleur des exports Illustrator (Plan de travail 4NORMALE / 4ELNINO), en aplats nets, aux couleurs
+// de la légende des conséquences (clair et foncé) avec une teinte moyenne intercalée (chaud #de8c70 / #bf5d42 / #a02d14, froid #68b2cf / #4691af / #23708f), sans le grain du fond.
 float dist(float e){float s=(e*255.-128.)/127.;return sign(s)*1000.*s*s;}
 float smax(float a,float b,float r){float h=clamp(.5+.5*(a-b)/r,0.,1.);return mix(b,a,h)+r*h*(1.-h);}
-float chaud(float a,float b,float o){float x=uv.x*1400.,f=mix(300.,1500.,smoothstep(.02,.9,n));return min(dist(a)+smoothstep(.35,1.,n)*130.,smax(dist(b),x-f+o,90.));}   // o : décalage du cœur (canal g)
+float chaud(float a,float b,float o){float x=uv.x*1400.,f=mix(300.,1500.,smoothstep(.02,.9,n));return min(dist(a)+smoothstep(.35,1.,n)*130.,smax(dist(b),x-f+o,90.));}   // o : retrait du niveau intérieur derrière le front (px, mesuré sur les exports)
 float froid(float a,float b){return mix(dist(a),dist(b),smoothstep(.1,.9,n));}
 void main(){vec2 t=vec2(uv.x,1.-uv.y);vec3 b=texture(base,t).rgb;
  vec4 cn=texture(cN,t),ce=texture(cE,t),fn=texture(fN,t),fe=texture(fE,t);
- float dc=chaud(cn.r,ce.r,0.),df=froid(fn.r,fe.r),dkc=chaud(cn.g,ce.g,26.),dkf=froid(fn.g,fe.g);
- // aplats, bords nets (lissés sur un pixel d'écran) ; cœur foncé à 26 px (chaud) et 18 px (froid) du bord (COEUR dans 06)
- float ac=1.-smoothstep(-.75,.75,dc/max(fwidth(dc),.05)),af=1.-smoothstep(-.75,.75,df/max(fwidth(df),.05)),kc=1.-smoothstep(-.75,.75,dkc/max(fwidth(dkc),.05)),kf=1.-smoothstep(-.75,.75,dkf/max(fwidth(dkf),.05));
+ float c0=chaud(cn.r,ce.r,0.),c1=chaud(cn.g,ce.g,25.),c2=chaud(cn.b,ce.b,45.),f0=froid(fn.r,fe.r),f1=froid(fn.g,fe.g),f2=froid(fn.b,fe.b);
+ // apparition comme les zones des conséquences : chaque masse naît de son cœur et s'étend (teinte claire d'abord, puis le cœur foncé) ;
+ // 86 et 105 px = épaisseur maximale des masses chaude et froide (distance au bord la plus grande), donc rien à app = 0
+ float oc=(1.-app)*86.,of=(1.-app)*105.;c0+=oc;c1+=oc;c2+=oc;f0+=of;f1+=of;f2+=of;
+ // aplats, bords nets lissés sur un pixel d'écran.
+ // Largeur du lissage = taille d'un pixel d'écran en px du fond (et non fwidth de la distance : codée en racine, sa pente s'annule sur le bord → crénelage)
+ float w=.75*max(1400.*fwidth(uv.x),.2);vec3 ac=1.-smoothstep(-w,w,vec3(c0,c1,c2)),af=1.-smoothstep(-w,w,vec3(f0,f1,f2));
  vec3 z=vec3(194,224,254)/255.;
- z=mix(z,mix(vec3(222,140,112),vec3(160,45,20),kc)/255.,ac);z=mix(z,mix(vec3(104,178,207),vec3(35,112,143),kf)/255.,af);
+ z=mix(z,vec3(222,140,112)/255.,ac.x);z=mix(z,vec3(191,93,66)/255.,ac.y);z=mix(z,vec3(160,45,20)/255.,ac.z);
+ z=mix(z,vec3(104,178,207)/255.,af.x);z=mix(z,vec3(70,145,175)/255.,af.y);z=mix(z,vec3(35,112,143)/255.,af.z);
  // posé sur le fond sans masses, sans son grain ; voile blanc des bords de la carte gardé ; pas sur les terres
  vec3 zc=mix(z,vec3(1),clamp((b.r*255.-196.)/59.,0.,1.));
- vec3 col=mix(b,zc,max(ac,af)*(1.-texture(terre,t).r));
+ vec3 col=mix(b,zc,max(ac.x,af.x)*(1.-texture(terre,t).r));
  vec2 tb=(t*vec2(1400,1650)-vec2(636,614))/vec2(256,100);
- if(tb.x>0.&&tb.x<1.&&tb.y>0.&&tb.y<1.){vec2 l=texture(lettres,tb).rg;col=mix(col,vec3(26)/255.,max(l.r*(1.-smoothstep(0.,.1,n)),l.g*smoothstep(.9,1.,n)));}
- sortie=vec4(mix(b,col,app),1.);}`);
+ if(tb.x>0.&&tb.x<1.&&tb.y>0.&&tb.y<1.){vec2 l=texture(lettres,tb).rg;col=mix(col,vec3(26)/255.,app*max(l.r*(1.-smoothstep(0.,.1,n)),l.g*smoothstep(.9,1.,n)));}
+ sortie=vec4(col,1.);}`);
  const im=await Promise.all([D.miller,D.masses.lettres,D.masses['chaud-normale'],D.masses['chaud-el-nino'],D.masses['froid-normale'],D.masses['froid-el-nino'],D.masses.terre].map(charge));im.forEach((x,i)=>tex(g,i,x));['base','lettres','cN','cE','fN','fE','terre'].forEach((k,i)=>g.uniform1i(p.u(k),i));
  rendreM=()=>{const r=Math.min(2,devicePixelRatio||1),W=Math.round(c.clientWidth*r),H=Math.round(c.clientHeight*r);if(!W)return;if(c.width!=W||c.height!=H){c.width=W;c.height=H}g.viewport(0,0,W,H);g.uniform1f(p.u('n'),M.nino);g.uniform1f(p.u('app'),M.app);g.uniform1f(p.u('px'),r);g.drawArrays(g.TRIANGLES,0,3);}}
 // vents schématiques : files de quatre flèches fixes (tracé de SVG/Plan de travail 6.svg) qui s'allument l'une après l'autre dans le sens du mouvement
