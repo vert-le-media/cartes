@@ -13,7 +13,7 @@ const REG = {
 const src = document.currentScript && document.currentScript.src, BASE = src ? src.replace(/[^\/]*$/, '') : '';
 const LEGENDE = 96;   // hauteur réservée à la légende (= .vn-leg dans le css)
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const L2 = '<span><i class="trame chaude"></i>Eau chaude</span><span><i class="trame froide"></i>Eau froide</span>';
+const L2 = '<span><i class="trame chaude"></i><i class="trame chaude fort"></i>Eau chaude</span><span><i class="trame froide"></i><i class="trame froide fort"></i>Eau froide</span>';   // deux niveaux, comme les masses d'eau
 const L1 = '<div class="grille"><b>Effets habituels d’El Niño sur le climat</b><span></span><span>1 fois sur 2 environ</span><span>plus de 6 fois sur 10</span><span>Plus sec</span><i style="background:#de8c70"></i><i style="background:#a02d14"></i><span>Plus humide</span><i style="background:#68b2cf"></i><i style="background:#23708f"></i></div>';
 // étapes : 0 azimutale, 1 globe vide, 2 Miller normale, 3 Miller El Niño, 4 globe des conséquences, 5 globe du super El Niño (zones + pictos)
 const LEG = ['', '', L2, L2, L1, ''];
@@ -169,19 +169,21 @@ async function pacifique(){const c=$('#champ'),g=gl2(c);if(!g)return;const p=pro
 uniform sampler2D base,lettres,cN,cE,fN,fE,terre;uniform float n,app,px;
 // masses d'eau (distances signées tirées des deux exports, en px du fond) : la forme normale se résorbe pendant que la forme El Niño naît ;
 // l'eau chaude s'avance d'ouest en est (front x, arrondi) ; l'eau froide glisse de sa forme normale à sa forme El Niño.
-// Rendu : une teinte par masse, dégradé léger du bord (pâle) vers le cœur, bords fondus ; seul le contour extérieur des exports sert.
+// Rendu (2026-12-14) : comme les zones des conséquences : aplats nets à deux niveaux (bord clair, cœur foncé), couleurs de leur légende
+// (chaud #de8c70 / #a02d14, froid #68b2cf / #23708f), sans le grain du fond ; seul le contour extérieur des exports sert. Cœur : à C px du bord.
 float dist(float e){float s=(e*255.-128.)/127.;return sign(s)*1000.*s*s;}
 float smax(float a,float b,float r){float h=clamp(.5+.5*(a-b)/r,0.,1.);return mix(b,a,h)+r*h*(1.-h);}
-float chaud(float a,float b){float x=uv.x*1400.,f=mix(300.,1500.,smoothstep(.02,.9,n));return min(dist(a)+smoothstep(.35,1.,n)*130.,smax(dist(b),x-f,90.));}
+float chaud(float a,float b,float o){float x=uv.x*1400.,f=mix(300.,1500.,smoothstep(.02,.9,n));return min(dist(a)+smoothstep(.35,1.,n)*130.,smax(dist(b),x-f+o,90.));}   // o : décalage du cœur (canal g)
 float froid(float a,float b){return mix(dist(a),dist(b),smoothstep(.1,.9,n));}
 void main(){vec2 t=vec2(uv.x,1.-uv.y);vec3 b=texture(base,t).rgb;
- float dc=chaud(texture(cN,t).r,texture(cE,t).r),df=froid(texture(fN,t).r,texture(fE,t).r);
- // bord fondu, puis dégradé vers le cœur de la masse
- float ac=1.-smoothstep(-28.,28.,dc),af=1.-smoothstep(-28.,28.,df),gc=smoothstep(-4.,-46.,dc),gf=smoothstep(-4.,-46.,df);
+ vec4 cn=texture(cN,t),ce=texture(cE,t),fn=texture(fN,t),fe=texture(fE,t);
+ float dc=chaud(cn.r,ce.r,0.),df=froid(fn.r,fe.r),dkc=chaud(cn.g,ce.g,26.),dkf=froid(fn.g,fe.g);
+ // aplats, bords nets (lissés sur un pixel d'écran) ; cœur foncé à 26 px (chaud) et 18 px (froid) du bord (COEUR dans 06)
+ float ac=1.-smoothstep(-.75,.75,dc/max(fwidth(dc),.05)),af=1.-smoothstep(-.75,.75,df/max(fwidth(df),.05)),kc=1.-smoothstep(-.75,.75,dkc/max(fwidth(dkc),.05)),kf=1.-smoothstep(-.75,.75,dkf/max(fwidth(dkf),.05));
  vec3 z=vec3(194,224,254)/255.;
- z=mix(z,mix(vec3(246,206,196),vec3(228,142,122),gc)/255.,ac);z=mix(z,mix(vec3(176,212,240),vec3(104,164,212),gf)/255.,af);
- // posé sur le fond sans masses : traits et pointillés gardés (multiplication), voile blanc des bords gardé, pas sur les terres
- vec3 zc=mix(z*min(b/(vec3(194,224,254)/255.),vec3(1)),vec3(1),clamp((b.r*255.-196.)/59.,0.,1.));
+ z=mix(z,mix(vec3(222,140,112),vec3(160,45,20),kc)/255.,ac);z=mix(z,mix(vec3(104,178,207),vec3(35,112,143),kf)/255.,af);
+ // posé sur le fond sans masses, sans son grain ; voile blanc des bords de la carte gardé ; pas sur les terres
+ vec3 zc=mix(z,vec3(1),clamp((b.r*255.-196.)/59.,0.,1.));
  vec3 col=mix(b,zc,max(ac,af)*(1.-texture(terre,t).r));
  vec2 tb=(t*vec2(1400,1650)-vec2(636,614))/vec2(256,100);
  if(tb.x>0.&&tb.x<1.&&tb.y>0.&&tb.y<1.){vec2 l=texture(lettres,tb).rg;col=mix(col,vec3(26)/255.,max(l.r*(1.-smoothstep(0.,.1,n)),l.g*smoothstep(.9,1.,n)));}
@@ -197,8 +199,7 @@ const images={};
 function imageFleche(u,r,sens,coul){const id=coul+sens+':'+(u*r).toFixed(3);if(images[id])return images[id];const n=Object.keys(images);if(n.length>24)for(const k of n)delete images[k];
  const s=u*r,m=8*s+2,c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.ceil(LF*s+2*m);c.height=Math.ceil(40*s+2*m);const ox=sens>0?LF*s+m:m,oy=c.height/2;
  x.setTransform(s,0,0,s,ox,oy);x.lineCap=x.lineJoin='round';x.lineWidth=Math.max(1.75,.7/u);fleche(x,sens,coul);
- // courants marins : dégradé dans le sens du déplacement (principe du SCMP) : transparente à la queue, pleine aux deux tiers vers la pointe
- if(coul){x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(ox-sens*LF*s,0,ox,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.67,'#000');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,c.width,c.height)}
+ // courants marins : aplat, sans dégradé (2026-12-14)
  return images[id]={c,ox,oy}}
 function fleche(c,sens,coul){const X=x=>-sens*(x-9.15),Y=y=>y-48.7,P=(f,l)=>l.forEach(([x,y],i)=>f[i?'lineTo':'moveTo'](X(x),Y(y))),tige=new Path2D,tete=new Path2D,tout=new Path2D;
  const pointe=f=>{f.lineTo(X(27.7),Y(39.01));f.lineTo(X(27.8),Y(33.63));f.bezierCurveTo(X(27.8),Y(33.63),X(20.11),Y(43.68),X(10.55),Y(48.02));f.lineTo(X(9.31),Y(48.4));f.bezierCurveTo(X(20.04),Y(53.58),X(26.74),Y(64.37),X(26.74),Y(64.37));f.lineTo(X(27.01),Y(58.99))};
@@ -240,7 +241,7 @@ let phaseV=0;function rafales(pas,w,hh,r,l,f,taille){const u=w/1400*(w<450?1.12:
  vx.restore();vx.globalAlpha=1}
 // courants marins : flèches colorées, immobiles et toutes identiques (même tracé, même taille) ; vents : flèches blanches animées
 // Humboldt : une flèche, du Chili vers le Pérou (milieu en longitude, latitude ; inclinaison en degrés par rapport au nord, vers l'est)
-const EAU='#33a7bd',CHAUD='#bd4a33',HUM=[281,-35.5,7],HUMEN=.4;   // HUMEN : réduction de la flèche de Humboldt pendant El Niño
+const EAU='#68b2cf',CHAUD='#a02d14',HUM=[281,-35.5,7],HUMEN=.4;   // HUMEN : réduction de la flèche de Humboldt pendant El Niño
 function humboldt(w,hh,r,a,taille=1){if(a<.01)return;const u=w/1400*(w<450?1.12:.84)*taille,im=imageFleche(u,r,1,EAU);
  vx.save();vx.globalAlpha=a*M.app;vx.translate(r*pX(HUM[0])*w,r*pY(HUM[1])*hh);vx.rotate((HUM[2]-90)*rad);vx.drawImage(im.c,r*LF*u/2-im.ox,-im.oy);vx.restore()}
 // noms des courants au survol : un bouton transparent sur chaque flèche (ou file de flèches) ; M.ouvert = infobulles disponibles
@@ -323,8 +324,9 @@ let visible = false, avant = 0;
 function image(t) {
   const dt = Math.min((t - avant) / 1000, 0.1); avant = t;
   const [cible, r0] = mesure(), e = cible - T;
-  // l'azimutale devient globe entièrement en arrière-plan : l'image reste grisée jusqu'à ce que le globe soit formé
-  const r = T < 1 && cible >= 1 ? 1 : r0;
+  // l'azimutale devient globe entièrement en arrière-plan ; le globe vide (étape 1) reste en arrière-plan (grisé) : il ne porte pas d'information.
+  // La couleur revient quand il se déroule en Miller (situation normale).
+  const r = (T < 1 && cible >= 1) || (T > 0 && T <= 1) ? 1 : r0;
   if (calme || !e) T = cible;
   else if (Math.abs(e) > 1) T = e > 0 ? Math.max(T, cible - 1) : Math.min(T, cible + 1);  // défilement rapide : on saute les étapes dépassées, seule la dernière transition se joue
   else {                            // au rythme de chaque transition, plus vite s'il y a plusieurs étapes à rattraper
