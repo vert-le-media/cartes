@@ -17,7 +17,7 @@
 .vert-globe-nino .vn-aide{position:absolute;left:0;right:0;bottom:2%;text-align:center;font-size:13px;line-height:1.2;color:#555;opacity:0;}
 .vert-globe-nino .vn-pictos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .vert-globe-nino .vn-pictos button{all:unset;position:absolute;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;display:flex;align-items:center;justify-content:center;cursor:pointer;visibility:hidden}
-.vert-globe-nino .vn-pictos.vif button{pointer-events:auto;touch-action:pan-y}.vert-globe-nino .vn-pictos button svg{width:24px;height:24px;overflow:visible}.vert-globe-nino .vn-pictos button:focus-visible{outline:2px solid #f95a35;outline-offset:-4px}
+.vert-globe-nino .vn-pictos.vif button{pointer-events:auto;touch-action:none}.vert-globe-nino .vn-pictos button svg{width:24px;height:24px;overflow:visible}.vert-globe-nino .vn-pictos button:focus-visible{outline:2px solid #f95a35;outline-offset:-4px}
 /* infobulles (2026-12-10, d'après la carte des coupes rases) : carte blanche à bord gris clair, ombre douce, étiquettes en pastilles teintées */
 .vert-globe-nino .vn-pictos .bulle,.vert-globe-nino .courants .bulle{position:absolute;left:0;top:0;display:none;background:#fff;border:1px solid #dfe5e6;border-radius:6px;color:#1c2426;text-shadow:none;box-sizing:border-box;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.16);font-size:12.5px;line-height:1.45}
 .vert-globe-nino .vn-pictos .bulle{width:max-content;max-width:min(270px,calc(100% - 16px));padding:10px 12px 11px;overflow-y:auto;overscroll-behavior:contain}

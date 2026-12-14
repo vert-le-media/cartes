@@ -59,15 +59,21 @@ function contenuBulle(p){const f=document.createDocumentFragment(),el=(t,c,x)=>{
 function pictos(c){const boite=$('#pictos'),bulle=document.createElement('div');bulle.className='bulle';bulle.setAttribute('role','status');let ouvert=null,minuteur=0;
  const fermer=()=>{clearTimeout(minuteur);if(!ouvert)return;ouvert=null;G.fige=0;if(G.actif)G.actif=performance.now();bulle.style.display='none'};
  const ouvrir=p=>{clearTimeout(minuteur);ouvert=p;G.fige=1;bulle.replaceChildren(contenuBulle(p));bulle.style.display='block';placer()};
- const ps=D.lieux.map(l=>{const b=document.createElement('button'),p={l,b,nom:l.pays+(l.lieu?` (${l.lieu})`:'')};b.type='button';b.setAttribute('aria-label',p.nom);b.innerHTML=dessinPicto(G.forme);
+ const ps=D.lieux.map(l=>{const b=document.createElement('button'),p={l,b,nom:l.pays+(l.lieu?` (${l.lieu})`:'')};b.type='button';b.dataset.prend='';b.style.touchAction='none';b.setAttribute('aria-label',p.nom);b.innerHTML=dessinPicto(G.forme);
   b.onpointerenter=e=>{if(e.pointerType!='touch')ouvrir(p)};b.onpointerleave=e=>{if(e.pointerType!='touch')fermer()};b.onfocus=()=>{if(b.matches(':focus-visible'))ouvrir(p)};b.onblur=fermer;
   // glisser depuis un picto : au-delà de 5 px, la main passe au globe (qui le fait tourner) ; un simple clic ouvre toujours l'infobulle
   let dep=null;b.addEventListener('pointerdown',e=>{if(e.button)return;dep={id:e.pointerId,x:e.clientX,y:e.clientY};try{b.setPointerCapture(e.pointerId)}catch(_){}});
   b.addEventListener('pointermove',e=>{if(!dep||e.pointerId!=dep.id||Math.hypot(e.clientX-dep.x,e.clientY-dep.y)<5)return;const d=dep;dep=null;fermer();c.onpointerdown({pointerId:d.id,clientX:d.x,clientY:d.y});c.onpointermove(e)});
   b.addEventListener('pointerup',()=>dep=null);b.addEventListener('pointercancel',()=>dep=null);
   b.onclick=()=>{ouvrir(p);aide('');if(matchMedia('(hover:none)').matches)minuteur=setTimeout(fermer,Math.max(4000,(p.l.texte||'').replace(/\*/g,'').length*70))};return p});
- boite.replaceChildren(...ps.map(p=>p.b),bulle);c.addEventListener('pointerdown',fermer);
+ // zone ronde invisible sur le disque du globe (globes manipulables) : un geste qui y commence fait tourner le globe dans tous les sens,
+ // la page ne défile pas (touch-action:none) ; hors du disque, la page défile comme d'habitude
+ const rond=document.createElement('div');rond.dataset.prend='';rond.setAttribute('aria-hidden','true');
+ Object.assign(rond.style,{position:'absolute',borderRadius:'50%',touchAction:'none',cursor:'grab',pointerEvents:'auto',display:'none',WebkitTapHighlightColor:'transparent'});
+ rond.addEventListener('pointerdown',e=>{if(e.button)return;fermer();c.onpointerdown(e)});
+ boite.replaceChildren(rond,...ps.map(p=>p.b),bulle);c.addEventListener('pointerdown',fermer);
  function placer(){const W=c.clientWidth,H=c.clientHeight,R=W/2.24*G.zoom,o=G.k>.99&&G.m<=0?G.pic:0,sl=Math.sin(G.lat*rad),cl=Math.cos(G.lat*rad);boite.classList.toggle('vif',o>.5&&etape==1);if(o<.02)fermer();
+  const rr=R*.98;Object.assign(rond.style,{display:etape==1&&G.k>.99&&G.m<=0?'block':'none',left:(W/2-rr)+'px',top:(H/2-G.dec*H-rr)+'px',width:2*rr+'px',height:2*rr+'px'});
   for(const p of ps){const f=p.l.lat*rad,d=(p.l.lon-G.lon)*rad,x=Math.cos(f)*Math.sin(d),a=Math.cos(f)*Math.cos(d),y=Math.sin(f)*cl-a*sl,z=Math.sin(f)*sl+a*cl,vu=o*Math.max(0,Math.min(1,(z-.03)/.07)),e=Math.sqrt(G.zoom);
    p.x=W/2+x*R;p.y=H/2-G.dec*H-y*R;p.b.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;p.b.style.opacity=vu;
    // le picto est posé à plat sur la sphère : est et nord locaux, projetés à l'écran
@@ -150,7 +156,7 @@ void main(){vec2 px=(uv-.5)*res;px.y-=dec;vec2 q=px/R;float rr=length(q),rp=rr*R
  // La direction seule décide : juste après un défilement, la page glisse encore sur son élan et le navigateur rend touchmove non annulable ;
  // le globe tourne quand même (touch-action:pan-y : le navigateur ne fait pas défiler à l'horizontale ; s'il défile, il envoie pointercancel).
  let t0=null;const zone=c.parentNode;
- zone.addEventListener('touchstart',e=>{if(e.touches.length==1){t0={x:e.touches[0].clientX,y:e.touches[0].clientY};verrou=0}else verrou=1},{passive:true});
+ zone.addEventListener('touchstart',e=>{if(e.touches.length==1){t0={x:e.touches[0].clientX,y:e.touches[0].clientY};verrou=e.target.closest&&e.target.closest('[data-prend]')?1:0}else verrou=1},{passive:true});   // parti du disque ou d'un picto : le globe d'emblée
  zone.addEventListener('touchmove',e=>{if(etape!=1&&!G.libre)return;if(e.touches.length>1)verrou=1;
   if(!verrou&&t0){const t=e.touches[0],dx=Math.abs(t.clientX-t0.x),dy=Math.abs(t.clientY-t0.y);
    if(dy>dx*1.2&&dy>=6){verrou=2;pts.clear();c.classList.remove('prise');G.actif=performance.now()}else if(dx>=6)verrou=1}
@@ -192,6 +198,8 @@ void main(){vec2 t=vec2(uv.x,1.-uv.y);vec3 b=texture(base,t).rgb;
  // posé sur le fond sans masses, sans son grain ; voile blanc des bords de la carte gardé ; pas sur les terres
  vec3 zc=mix(z,vec3(1),clamp((b.r*255.-196.)/59.,0.,1.));
  vec3 col=mix(b,zc,max(ac.x,af.x)*(1.-texture(terre,t).r));
+ // équateur (pointillés du fond, y = 828 à 834 px du fond recadré) repassé par-dessus les masses d'eau
+ float ye=t.y*1650.,eq=step(827.5,ye)*step(ye,834.5)*clamp((224./255.-b.g)/(206./255.),0.,1.);col=mix(col,vec3(18)/255.,eq*max(ac.x,af.x));
  vec2 tb=(t*vec2(1400,1650)-vec2(636,614))/vec2(256,100);
  if(tb.x>0.&&tb.x<1.&&tb.y>0.&&tb.y<1.){vec2 l=texture(lettres,tb).rg;col=mix(col,vec3(26)/255.,app*max(l.r*(1.-smoothstep(0.,.1,n)),l.g*smoothstep(.9,1.,n)));}
  sortie=vec4(col,1.);}`);
