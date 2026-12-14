@@ -144,7 +144,7 @@ Code d'intégration (bloc HTML personnalisé dans WordPress) :
 Carte des 50 sites industriels qui émettent le plus de gaz à effet de serre en France en 2025 (cercles proportionnels).
 
 - Aperçu : https://vert-le-media.github.io/cartes/50-sites-co2/
-- Source : Réseau Action Climat et France Nature Environnement (rapport 2026), d'après les déclarations au marché carbone européen.
+- Source : Réseau Action Climat et France Nature Environnement, « 50 sites industriels les plus émetteurs de CO₂ de France » (rapport 2026), d'après les déclarations au marché carbone européen.
 - Fichiers générés par `2026-12_50-sites-emetteurs-co2/06_scripts/09_carte_interactive_cercles.py` : ne pas les modifier ici.
 
 Code d'intégration (bloc HTML personnalisé dans WordPress ; ajouter le script de hauteur ci-dessus s'il n'est pas déjà dans l'article) :
