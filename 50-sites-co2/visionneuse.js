@@ -532,7 +532,17 @@
       const dispoH = ih - autres - 2 * 8 - 4;   // 8 : marge de la page ; 4 : sécurité
       return Math.round(dispoH < prop ? Math.max(300, dispoH) : prop);
     }
-    return Math.round(Math.min(prop, ih * 0.85));
+    let hm = Math.min(prop, ih * 0.85);
+    // VIS_DATA.sans_defilement (2026-12-14) : dans une iframe, toute la page tient dans sa hauteur (pas de petit
+    // défilement intérieur sur téléphone) : la carte rapetisse d'autant, sans descendre sous 260 px
+    if (DATA && DATA.sans_defilement && window.parent !== window) {
+      const hab = document.querySelector(".habillage");
+      if (hab) {
+        const autres = hab.getBoundingClientRect().bottom + (window.scrollY || 0) - cv.getBoundingClientRect().height;
+        hm = Math.min(hm, Math.max(260, (window.innerHeight || 900) - autres - 2));
+      }
+    }
+    return Math.round(hm);
   }
   const HABF = DATA && DATA.fondu_carte ? document.querySelector(".habillage") : null;
   if (HABF) HABF.classList.add("hab-fondu");
