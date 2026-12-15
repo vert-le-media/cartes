@@ -688,7 +688,18 @@
     c.lineJoin = "round";
 
     const img = sy.imgs[th];
-    if (e.fond && img.complete && img.naturalWidth) {
+    if (e.fond && VECT && VECT.traces) {
+      // 2026-12-15 : option fond_vectoriel.traces = [[d, remplissage, trait, épaisseur], …] (unités du SVG, tirées du SVG
+      // par le script de la carte) : le fond est TRACÉ par le moteur au lieu d'être collé en image ; les traits gardent
+      // leur finesse au zoom (épaisseur / z^traces_zoom, 0,9 par défaut : à peine plus épais en zoomant).
+      if (!VECT._p) VECT._p = VECT.traces.map(t => new Path2D(t[0]));
+      const kz = Math.pow(z, -(VECT.traces_zoom != null ? VECT.traces_zoom : 0.9));
+      c.lineJoin = "round"; c.lineCap = "round";
+      VECT.traces.forEach((t, i) => {
+        if (t[1]) { c.fillStyle = t[1]; c.fill(VECT._p[i]); }
+        if (t[2]) { c.strokeStyle = t[2]; c.lineWidth = t[3] * kz; c.stroke(VECT._p[i]); }
+      });
+    } else if (e.fond && img.complete && img.naturalWidth) {
       c.drawImage(img, 0, 0, S.W, S.H);
       // fond large (2026-12-11) : bords haut, bas et droit fondus vers la couleur de la mer sur ~40 px écran, pour
       // qu'aucun bord net d'image ne se voie quand le cadre est plus grand que le fond (à gauche, le fond est transparent)
