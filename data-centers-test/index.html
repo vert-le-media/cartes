@@ -18,6 +18,8 @@
 /* logo Vert plus grand (72 px par défaut), comme la carte des 50 sites (2026-12-15) */
 .habillage .hab-logo { width: 88px; }
 @media (max-width: 760px) { .habillage .hab-logo { width: 74px; } }
+/* plein écran : logo Vert en bas à droite de l'écran, hors du panneau flottant (demande de Sébastien, 2026-12-15) */
+.habillage.hab-plein .hab-flottant .hab-logo { position: fixed; right: 18px; bottom: 16px; width: 96px; z-index: 6; }
 @media (min-width: 600px) {
   .habillage.hab-colonnes:not(.hab-plein) { display: grid; max-width: 760px; grid-template-columns: 200px minmax(0, 1fr);
     grid-template-rows: auto auto auto 1fr auto auto; column-gap: 18px; align-items: start; }
