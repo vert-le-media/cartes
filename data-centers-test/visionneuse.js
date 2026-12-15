@@ -453,7 +453,13 @@
   // Couche à afficher : celle voulue si chargée, sinon la plus proche déjà disponible (en attendant).
   // Pendant un vol vers une commune, on plafonne au niveau de la vue France (rendu rapide à chaque image).
   let enVol = false;
+  // Option VIS_DATA.sans_contours = true (2026-12-15, 1er usage : data centers sur fond SVG) : la carte ne dessine aucun
+  // contour de commune de métropole (fond vectoriel avec ses limites, cases c-limites et c-dep décochées) : les fichiers
+  // donnees-reel-<niveau>.js (2 à 11 Mo) ne sont jamais chargés. Recherche d'une commune : cercle au lieu du contour.
+  const SANS_CONTOURS = !!(DATA && DATA.sans_contours);
+  if (SANS_CONTOURS) $("chg").hidden = true; // « Chargement… » de la page : plus rien à charger
   function coucheAffichee(version) {
+    if (SANS_CONTOURS) return null;
     let voulu = niveauVoulu();
     if (enVol) {
       const rang = n => NIVEAUX.findIndex(x => x[0] === n), plafond = niveauVoulu(1);
@@ -1335,7 +1341,7 @@
     else if (sy.enc[i.t]) { xy = sy.enc[i.t](i.x, i.y); zc = 5; $("c-om").checked = true; }
     else { $("chg").hidden = false; $("chg").textContent = i.n + " : pas d'encart pour ce territoire (" + i.t + ")"; return; }
     // contour d'arrivée chargé pendant le vol ; en attendant, un cercle marque la destination
-    const cle = i.t === "metro" ? "reel-" + niveauVoulu(zc) : null;
+    const cle = i.t === "metro" && !SANS_CONTOURS ? "reel-" + niveauVoulu(zc) : null;
     if (cle) charger(cle);
     surligne = { xy };
     voler(xy, zc, () => {
@@ -1349,7 +1355,7 @@
           (f ? contenuZone(f.code) : contenuZone(null, i.n)), xy[0] * base * z + tx, xy[1] * base * z + ty);
         return;
       }
-      surligne = cle ? { xy, code: i.c, cle } : sy.om[i.t].parCode[i.c] || { xy };
+      surligne = cle ? { xy, code: i.c, cle } : (sy.om[i.t] && sy.om[i.t].parCode[i.c]) || { xy };
       rendreBientot();
       if (BULLE_COMMUNES) bulle(i.c, xy[0] * base * z + tx, xy[1] * base * z + ty, ZONES && etroit()); // infobulle ouverte à l'arrivée
     });
