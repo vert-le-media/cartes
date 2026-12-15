@@ -612,18 +612,26 @@
     vc = null;
     if (change) { surligne = null; reset(); } else { contraindre(); rendreBientot(); }
   }
+  // Option VIS_DATA.aligner_droite = true (2026-12-15, data centers fond France) : page en colonnes, hors plein écran,
+  // la vue d'ensemble est calée contre le bord droit de la carte (la colonne de gauche, légende et recherche par-dessus,
+  // ne masque plus la pointe de la Bretagne quand la carte est plus large que l'emprise).
+  const A_DROITE = () => !!(DATA && DATA.aligner_droite) && enColonnes() && !pleinEcran;
   function vueInitiale() {
     const S = sysCourant.S, c = HABILLE && !pleinEcran && CADRAGES[sysCourant.nom];
     return c ? { x0: c.x[0], w: c.x[1] - c.x[0], y0: c.y ? c.y[0] : 0, h: c.y ? c.y[1] - c.y[0] : S.H_cadre, cadre: true }
              : { x0: 0, w: S.W, y0: 0, h: S.H_cadre, cadre: false };
   }
+  const HABZ = document.querySelector(".habillage");
+  const marquerZoom = () => { if (HABZ) HABZ.classList.toggle("hab-zoome", z > 1.01); };
   function reset() {
     if (cadrageCR()) {
       const E = emprise(), { m, gauche, haut, bas } = marges();
       z = 1;
       tx = gauche + (W - gauche - m - E.w * base) / 2 - E.x0 * base;
+      if (A_DROITE()) tx = W - m - E.x1 * base;   // option aligner_droite : emprise collée au bord droit
       ty = haut + (H - haut - bas - E.h * base) / 2 - E.y0 * base;
       couvrir();
+      marquerZoom();
       rendreBientot();
       return;
     }
@@ -645,10 +653,15 @@
   }
   function contraindre() {
     z = Math.max(1, Math.min(ZMAX, z));
+    // classe .hab-zoome sur l'habillage dès qu'on a zoomé (2026-12-15) : la page peut, par ex., ne donner un fond à la
+    // légende posée sur la carte qu'au zoom (en vue d'ensemble, elle ne cache rien)
+    marquerZoom();
     if (cadrageCR()) {   // vue bornée à l'emprise (+ marges) ; centrée sur un axe où l'emprise tient dans l'écran
       const E = emprise(), { m, gauche, haut, bas } = marges(z), k = base * z;
       const borne = (lo, hi, demi, x) => { const a = lo + demi, b = hi - demi; return a <= b ? Math.max(a, Math.min(b, x)) : (a + b) / 2; };
-      const cx = borne(E.x0 - gauche / k, E.x1 + m / k, W / 2 / k, (W / 2 - tx) / k);
+      let cx = borne(E.x0 - gauche / k, E.x1 + m / k, W / 2 / k, (W / 2 - tx) / k);
+      // option aligner_droite : quand l'emprise tient en largeur, elle reste collée au bord droit (au lieu d'être centrée)
+      if (A_DROITE() && E.x1 + m / k - (E.x0 - gauche / k) < W / k) cx = E.x1 + m / k - W / 2 / k;
       const cy = borne(E.y0 - haut / k, E.y1 + bas / k, H / 2 / k, (H / 2 - ty) / k);
       tx = W / 2 - cx * k; ty = H / 2 - cy * k;
       couvrir();
