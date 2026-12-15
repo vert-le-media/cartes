@@ -783,6 +783,13 @@
           // puis recouvert par la terre : il ne reste que sa moitié extérieure (pas de limites communales)
           c.lineJoin = "round"; c.strokeStyle = SE.trait || "#000"; c.lineWidth = 2 * (SE.epaisseur || 0.6) * px; c.stroke(O.tout);
           c.fillStyle = SE.terre || "#fff"; O.parCouleur.forEach(p => c.fill(p, "evenodd"));
+          // 2026-12-15 : style_encarts.communes = couleur des limites communales (facultatif), tracées à l'intérieur
+          // des terres seulement (découpe sur les communes) : la moitié extérieure du contour noir reste nette
+          if (SE.communes) {
+            c.save(); c.clip(O.tout, "evenodd");
+            c.strokeStyle = SE.communes; c.lineWidth = (SE.communes_epaisseur || 0.5) * px; c.stroke(O.tout);
+            c.restore();
+          }
           if (SE.cadre) { c.strokeStyle = SE.cadre; c.lineWidth = (SE.cadre_epaisseur || 0.8) * px; c.strokeRect(bx, by, bw, bh); }
         } else {
           O.parCouleur.forEach((p, i) => { c.fillStyle = PALETTE[i]; c.fill(p, "evenodd"); });
