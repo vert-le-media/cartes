@@ -22,9 +22,10 @@
   .habillage.hab-colonnes:not(.hab-plein) { display: grid; max-width: 760px; grid-template-columns: 158px minmax(0, 1fr);
     grid-template-rows: auto auto auto 1fr auto auto; column-gap: 16px; align-items: start; }
   .hab-colonnes:not(.hab-plein) > .hab-titre { grid-column: 1 / -1; grid-row: 1; margin-bottom: 12px; }
-  .hab-colonnes:not(.hab-plein) > .panneau { grid-column: 1; grid-row: 2; margin-bottom: 10px; }
-  .hab-colonnes:not(.hab-plein) > .legende { grid-column: 1; grid-row: 3; margin: 2px 0 8px; }
-  .hab-colonnes:not(.hab-plein) > .cadre { grid-column: 2; grid-row: 2 / span 3; align-self: center; }
+  .hab-colonnes:not(.hab-plein) > .panneau { grid-column: 1; grid-row: 2; margin-bottom: 10px; position: relative; z-index: 3; }
+  .hab-colonnes:not(.hab-plein) > .legende { grid-column: 1; grid-row: 3; margin: 2px 0 8px; position: relative; z-index: 2; }
+  /* carte sur toute la largeur, sous la recherche et la légende (encarts d'outre-mer dessous, 2026-12-15 soir) */
+  .hab-colonnes:not(.hab-plein) > .cadre { grid-column: 1 / -1; grid-row: 2 / span 3; align-self: start; z-index: 1; }
   .hab-colonnes:not(.hab-plein) > .hab-pied { grid-column: 1 / -1; grid-row: 5; }
   .hab-colonnes:not(.hab-plein) > .hab-methodo { grid-column: 1 / -1; grid-row: 6; }
   .hab-colonnes:not(.hab-plein) .leg-cols { grid-template-columns: 1fr; gap: 4px 0; }
