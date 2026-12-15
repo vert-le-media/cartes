@@ -15,6 +15,9 @@
 <!-- 2026-11-06 : toute la carte en Vend Sans (police du site vert.eco) ; titre en Bold, sa graisse maximale -->
 <style>:root { --police: "Vend Sans", "Helvetica Neue", Arial, sans-serif; } .hab-titre { font-weight: 700; }</style>
 <style>
+/* logo Vert plus grand (72 px par défaut), comme la carte des 50 sites (2026-12-15) */
+.habillage .hab-logo { width: 88px; }
+@media (max-width: 760px) { .habillage .hab-logo { width: 74px; } }
 @media (min-width: 600px) {
   .habillage.hab-colonnes:not(.hab-plein) { display: grid; max-width: 760px; grid-template-columns: 158px minmax(0, 1fr);
     grid-template-rows: auto auto auto 1fr auto auto; column-gap: 16px; align-items: start; }
@@ -28,7 +31,8 @@
   .hab-colonnes:not(.hab-plein) .leg-col { min-height: 0; }
   .hab-colonnes:not(.hab-plein) .legende { font-size: 12.5px; }
   .hab-colonnes:not(.hab-plein) > .cadre { border-color: transparent; }
-  .hab-colonnes:not(.hab-plein) .leg-col + .leg-col .leg-groupe { display: none; }  /* ligne vide du titre de la 2e colonne */
+  .hab-colonnes:not(.hab-plein) .leg-col + .leg-col .leg-groupe { display: none; }
+  .hab-colonnes:not(.hab-plein) .hab-pied { align-items: flex-end; }  /* ligne vide du titre de la 2e colonne */
   .hab-colonnes:not(.hab-plein) .recherche input { font-size: 11px; padding: 0 2px 0 26px; }
   .hab-colonnes:not(.hab-plein) .recherche input::placeholder { font-size: 11px; }
   .hab-colonnes:not(.hab-plein) .recherche .loupe { left: 8px; width: 14px; height: 14px; }
