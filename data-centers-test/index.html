@@ -19,9 +19,9 @@
 .habillage .hab-logo { width: 88px; }
 @media (max-width: 760px) { .habillage .hab-logo { width: 74px; } }
 @media (min-width: 600px) {
-  .habillage.hab-colonnes:not(.hab-plein) { display: grid; max-width: 760px; grid-template-columns: 158px minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr auto auto; column-gap: 16px; align-items: start; }
-  .hab-colonnes:not(.hab-plein) > .hab-titre { grid-column: 1 / -1; grid-row: 1; margin-bottom: 12px; }
+  .habillage.hab-colonnes:not(.hab-plein) { display: grid; max-width: 760px; grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto auto; column-gap: 18px; align-items: start; }
+  .hab-colonnes:not(.hab-plein) > .hab-titre { grid-column: 1 / -1; grid-row: 1; margin-bottom: 14px; }
   .hab-colonnes:not(.hab-plein) > .panneau { grid-column: 1; grid-row: 2; margin-bottom: 10px; position: relative; z-index: 3; }
   .hab-colonnes:not(.hab-plein) > .legende { grid-column: 1; grid-row: 3; margin: 2px 0 8px; position: relative; z-index: 2;
     background: rgba(255,255,255,.88); border-radius: 4px; } /* lisible quand la carte zoomée passe dessous */
@@ -35,9 +35,9 @@
   .hab-colonnes:not(.hab-plein) > .cadre { border-color: transparent; }
   .hab-colonnes:not(.hab-plein) .leg-col + .leg-col .leg-groupe { display: none; }
   .hab-colonnes:not(.hab-plein) .hab-pied { align-items: flex-end; }  /* ligne vide du titre de la 2e colonne */
-  .hab-colonnes:not(.hab-plein) .recherche input { font-size: 11px; padding: 0 2px 0 26px; }
-  .hab-colonnes:not(.hab-plein) .recherche input::placeholder { font-size: 11px; }
-  .hab-colonnes:not(.hab-plein) .recherche .loupe { left: 8px; width: 14px; height: 14px; }
+  .hab-colonnes:not(.hab-plein) .recherche input { font-size: 12px; padding: 0 4px 0 31px; }
+  .hab-colonnes:not(.hab-plein) .recherche input::placeholder { font-size: 12px; }
+  .hab-colonnes:not(.hab-plein) .recherche .loupe { left: 9px; width: 16px; height: 16px; }
   .hab-colonnes:not(.hab-plein) .recherche #effacer { right: 2px; }
 }
 </style>
