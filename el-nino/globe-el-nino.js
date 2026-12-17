@@ -14,19 +14,20 @@ const src = document.currentScript && document.currentScript.src, BASE = src ? s
 const LEGENDE = 96;   // hauteur réservée à la légende (= .vn-leg dans le css)
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const L2 = '<span><i class="trame" style="background:#de8c70"></i><i class="trame" style="background:#bf5d42"></i><i class="trame" style="background:#a02d14"></i>Eau chaude</span><span><i class="trame" style="background:#68b2cf"></i><i class="trame" style="background:#4691af"></i><i class="trame" style="background:#23708f"></i>Eau froide</span>';   // les trois niveaux des exports, aux couleurs des conséquences
-const L1 = '<div class="grille"><b>Effets habituels d’El Niño sur le climat</b><span></span><span>1 fois sur 2 environ</span><span>plus de 6 fois sur 10</span><span>Plus sec</span><i style="background:#de8c70"></i><i style="background:#a02d14"></i><span>Plus humide</span><i style="background:#68b2cf"></i><i style="background:#23708f"></i></div>';
+// légende en colonnes (choix du 2026-12-17, maquette D) : couleur d'abord, puis ce qu'elle désigne ; titres alignés sur le bord gauche des figurés ; plus de cases à cocher
+const COL1 = '<div class="vn-col"><b>Effets habituels</b><span class="vn-f">1 sur 2</span><span class="vn-f">+ de 6 sur 10</span><span></span><i style="background:#de8c70"></i><i style="background:#a02d14"></i><span class="vn-l">Plus sec</span><i style="background:#68b2cf"></i><i style="background:#23708f"></i><span class="vn-l">Plus humide</span></div>';
+const L1 = '<div class="vn-cols">' + COL1 + '</div>';
 // étapes : 0 azimutale, 1 globe vide, 2 Miller normale, 3 Miller El Niño, 4 globe des conséquences, 5 globe du super El Niño (zones + pictos)
 const LEG = ['', '', L2, L2, L1, ''];
 // étape 6 : légende en deux blocs séparés, effets habituels d'El Niño (zones) / super El Niño actuel (pictos) ;
 // chaque couche s'active et se désactive depuis la légende (cases à cocher sur les titres) ; tout se rallume en quittant l'étape
 const voir = {z: true, p: true}; let kz = 1, kp = 1;
-const L6 = picto => L1.replace(/<b>(.*?)<\/b>/, '<button type="button" class="vn-bascule" data-b="z" aria-pressed="true"><b>$1</b></button>') +
-  '<div class="vn-actuel"><button type="button" class="vn-bascule" data-b="p" aria-pressed="true"><b>Super El Niño actuel</b><span>' + picto + 'retombées déjà constatées</span></button></div>';
+const L6 = picto => '<div class="vn-cols">' + COL1 + '<div class="vn-col vn-col2"><b>Super El Niño actuel</b><span class="vn-p">' + picto + '</span><span class="vn-l">Retombées déjà constatées</span></div></div>';
 const HTML = '<div class="vn-scene">' +
   '<div class="vn-plan vn-miller"><img class="vn-fondm" decoding="sync" alt=""><canvas class="vn-champ"></canvas><canvas class="vn-vents"></canvas>' +
   '' +
   '</div>' +
-  '<div class="vn-plan vn-glob"><canvas class="vn-globe"></canvas><div class="vn-pictos"></div></div><div class="vn-plan vn-dessin"><img decoding="sync" alt=""></div><div class="vn-aide">Faites tourner le globe</div></div><div class="vn-leg"></div>';
+  '<div class="vn-plan vn-glob"><canvas class="vn-globe"></canvas><div class="vn-pictos"></div></div><div class="vn-plan vn-dessin"><img decoding="sync" alt=""></div><div class="vn-aide"></div></div><div class="vn-leg"></div>';
 
 async function demarrer(module) {
 const D = window.VERT_EL_NINO, fond = module.querySelector('.vn-fond');
@@ -329,6 +330,9 @@ function poser(T) {
   const e = Math.round(T);
   if (e !== etapeLeg) { etapeLeg = e; if (e !== 5) { voir.z = voir.p = true; kz = kp = 1; } leg.innerHTML = e === 5 ? L6(dessinPicto(G.forme)) : LEG[e]; }
 }
+const doigt = matchMedia('(hover:none)').matches, fig = module.dataset.picto === 'carre' ? 'carré' : 'losange';
+const AIDE = ['Faites glisser le globe pour le faire tourner',
+  doigt ? 'Faites tourner le globe et touchez un ' + fig + ' pour voir le détail' : 'Faites tourner le globe et cliquez sur un ' + fig + ' pour voir le détail'];
 const toile = $('#globe'), conseil = $('#aide'); toile.setAttribute('role', 'img');
 // le thème de vert.eco (scroll-selection.js) prend tout glisser à la souris pour une sélection de texte et passe html/body en overflow:hidden,
 // ce qui fige la page et décroche l'image collante : le glisser sur le globe ne doit pas lui parvenir
@@ -376,7 +380,9 @@ function image(t) {
   }
   const cache = !prise && !lisible;
   if (cache !== fond.hasAttribute('aria-hidden')) { if (cache) fond.setAttribute('aria-hidden', 'true'); else fond.removeAttribute('aria-hidden'); }
-  conseil.style.opacity = prise && !touche ? 1 : 0;
+  // indication sous le globe, tant qu'il est manipulable : tourner (globe des effets habituels) ; tourner + losanges (super El Niño)
+  if (prise) { const t = AIDE[T >= 4.5 ? 1 : 0]; if (conseil.textContent !== t) conseil.textContent = t; }
+  conseil.style.opacity = prise ? 1 : 0;
   if (M.app > 0) vents(tourne ? Math.min(3, dt * 60) : 0);
   if (visible) requestAnimationFrame(image);
 }

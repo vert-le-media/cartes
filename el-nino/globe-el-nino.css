@@ -14,7 +14,7 @@
 .vert-globe-nino.vn-libre .vn-globe{pointer-events:auto;touch-action:pan-y;cursor:grab;}
 .vert-globe-nino.vn-libre .vn-globe.prise{cursor:grabbing;}
 .vert-globe-nino .vn-globe:focus-visible{outline:2px solid #f95a35;outline-offset:-2px;}
-.vert-globe-nino .vn-aide{position:absolute;left:0;right:0;bottom:2%;text-align:center;font-size:13px;line-height:1.2;color:#555;opacity:0;}
+.vert-globe-nino .vn-aide{position:absolute;left:4%;right:4%;bottom:2%;text-align:center;font-size:13px;line-height:1.25;color:#555;font-style:italic;opacity:0;transition:opacity .4s;pointer-events:none;}
 .vert-globe-nino .vn-pictos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .vert-globe-nino .vn-pictos button{all:unset;position:absolute;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;display:flex;align-items:center;justify-content:center;cursor:pointer;visibility:hidden}
 .vert-globe-nino .vn-pictos.vif button{pointer-events:auto;touch-action:none}.vert-globe-nino .vn-pictos button svg{width:24px;height:24px;overflow:visible}.vert-globe-nino .vn-pictos button:focus-visible{outline:2px solid #f95a35;outline-offset:-4px}
@@ -58,3 +58,14 @@
 .vert-globe-nino .vn-leg .vn-actuel span{display:inline-flex;align-items:center}
 /* passage collé au précédent (pas de blanc entre les deux) : le texte se suit comme un seul bloc, sa transition part toujours à son passage */
 .vert-globe-nino.vn-actif .vn-passage+.vn-passage.vn-suite{margin-top:1.2em}
+/* légende en colonnes (2026-12-17) : figurés d'abord, libellés ensuite ; titre de colonne calé sur le bord gauche des figurés */
+.vert-globe-nino .vn-leg .vn-cols{flex-basis:100%;display:flex;justify-content:center;align-items:flex-start}
+.vert-globe-nino .vn-leg .vn-col{display:grid;grid-template-columns:auto auto auto;gap:3px 10px;align-items:center;justify-items:start}
+.vert-globe-nino .vn-leg .vn-col>b{grid-column:1/-1;justify-self:start;font-weight:600;margin-bottom:1px}
+.vert-globe-nino .vn-leg .vn-col .vn-f{font-size:10.5px;line-height:1.1;color:#666}
+.vert-globe-nino .vn-leg .vn-col i{margin:0}
+.vert-globe-nino .vn-leg .vn-col .vn-l{justify-self:start;text-align:left}
+.vert-globe-nino .vn-leg .vn-col2{grid-template-columns:auto auto;align-items:start;border-left:1px solid #c8c8c8;margin-left:12px;padding-left:12px;align-self:stretch;align-content:start}
+.vert-globe-nino .vn-leg .vn-col2 .vn-p{justify-self:start;line-height:0}
+.vert-globe-nino .vn-leg .vn-col2 .vn-p svg{width:17px;height:17px;margin:-1px 0 0 -2px;vertical-align:0}
+.vert-globe-nino .vn-leg .vn-col2 .vn-l{max-width:96px;line-height:1.2}
