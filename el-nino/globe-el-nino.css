@@ -69,3 +69,5 @@
 .vert-globe-nino .vn-leg .vn-col2 .vn-p{justify-self:start;line-height:0}
 .vert-globe-nino .vn-leg .vn-col2 .vn-p svg{width:17px;height:17px;margin:-1px 0 0 -2px;vertical-align:0}
 .vert-globe-nino .vn-leg .vn-col2 .vn-l{max-width:96px;line-height:1.2}
+.vert-globe-nino .vn-passage.vn-vide{height:0;margin:35vh 0 0;padding:0}  /* repère sans texte : déclenche une transition, ne grise pas l'image */
+.vert-globe-nino.vn-actif .vn-passage.vn-vide+.vn-passage{margin-top:calc(var(--vn-h) + 40vh)}

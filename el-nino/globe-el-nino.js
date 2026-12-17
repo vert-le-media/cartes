@@ -296,7 +296,7 @@ function mesure() {
   const f = scene.getBoundingClientRect(), marge = innerHeight * 0.1; let t = 0, r = 0;
   for (const [n, p] of passages.entries()) {
     const b = p.getBoundingClientRect();
-    r = Math.max(r, 1 - Math.max(0, b.top - f.bottom, f.top - b.bottom) / marge);
+    if (!p.classList.contains('vn-vide')) r = Math.max(r, 1 - Math.max(0, b.top - f.bottom, f.top - b.bottom) / marge);   // repère vide : déclenche sans griser l'image
     const x = (f.bottom - b.top) / (f.height + Math.min(b.height, f.height));   // texte long : compté comme un texte de la hauteur de l'image, la transition part dès son début
     if (x > REG.declenche[n] - (t < etapeVisee ? 0.08 : 0)) t++;   // marge au retour : pas d'aller-retour au seuil
   }

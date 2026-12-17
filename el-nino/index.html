@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>El Niño : globe et texte (aperçu) | Vert</title>
+<title>El Niño : globe et texte | Vert</title>
 <!-- Généré par 06_scripts/07_globe-texte.py : ne pas éditer ici -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vend+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -9,17 +9,17 @@
 
 <!-- El Niño, globe et texte : un bloc .vn-passage = un texte devant l'image, dans l'ordre des transitions. Remplacer seulement les textes ; garder cinq passages de transition, plus deux sans transition : 4 bis (épisodes extrêmes, La Niña) et 6 (fin de l'article, globe en fond). Texte : « El Nino conséquences » (export Notion du 2026-12-17, 02_donnees/Privé et partagé/), sans les marqueurs de carte ni les paragraphes fléchés (repris dans les infobulles). Titre, blague du chapô, chapô et photo (avec sa légende) : directement dans WordPress, avant ce bloc. -->
 <link rel="stylesheet" href="globe-el-nino.css">
+<!-- début de l'article, seul, avant la carte -->
+<p>Il provoque des sécheresses inédites en Amazonie et en Indonésie ; des inondations record au Mexique et au Pérou. El Niño, aussi surnommé «l’enfant terrible» du climat, est une <a href="https://vert.eco/climat/alerte-climatique-urgente-le-tres-probable-retour-del-nino-cet-ete-risque-de-rechauffer-encore-plus-latmosphere/">anomalie océanique naturelle</a>. Elle a débuté en février dernier et atteindra son pic en décembre et janvier.</p>
+<p>De manière générale, ses répercussions épargnent l’Europe mais <a href="https://www.ipsl.fr/article/eclairage-levenement-el-nino-2026-2027/">concernent</a> une large partie de la planète. Ce phénomène qui survient tous les deux à sept ans perturbe le climat à grande échelle. Il est provoqué par une augmentation des températures des eaux de surface de l’océan Pacifique tropical. Mais d’où vient cette chaleur ?</p>
 <!-- data-picto : losange ou carre -->
 <div class="vert-globe-nino" data-picto="losange">
   <div class="vn-fond" aria-hidden="true"></div>
   <div class="vn-textes">
-    <!-- 1 : début de l'article ; la projection azimutale devient le globe à son arrivée -->
+    <!-- 1 : repère vide (les deux premiers paragraphes sont avant la carte) : l'azimutale devient le globe dès que l'image est en place -->
+    <div class="vn-passage vn-vide" aria-hidden="true"></div>
+    <!-- 2 : le globe devient la Miller, situation normale -->
     <div class="vn-passage">
-      <p>Il provoque des sécheresses inédites en Amazonie et en Indonésie ; des inondations record au Mexique et au Pérou. El Niño, aussi surnommé «l’enfant terrible» du climat, est une <a href="https://vert.eco/climat/alerte-climatique-urgente-le-tres-probable-retour-del-nino-cet-ete-risque-de-rechauffer-encore-plus-latmosphere/">anomalie océanique naturelle</a>. Elle a débuté en février dernier et atteindra son pic en décembre et janvier.</p>
-      <p>De manière générale, ses répercussions épargnent l’Europe mais <a href="https://www.ipsl.fr/article/eclairage-levenement-el-nino-2026-2027/">concernent</a> une large partie de la planète. Ce phénomène qui survient tous les deux à sept ans perturbe le climat à grande échelle. Il est provoqué par une augmentation des températures des eaux de surface de l’océan Pacifique tropical. Mais d’où vient cette chaleur ?</p>
-    </div>
-    <!-- 2 : le globe devient la Miller, situation normale ; vn-suite = collé au passage précédent, sans blanc entre les deux (la transition part quand même) -->
-    <div class="vn-passage vn-suite">
       <p>Dans un climat ordinaire, les alizés, ces vents réguliers qui soufflent d’est en ouest dans les tropiques, font remonter de l’eau froide depuis les profondeurs dans l’est du Pacifique, au large du Pérou et de l’Équateur. En temps normal, les températures de surface atteignent ainsi 22 à 24 degrés Celsius (°C) dans cette zone tandis qu’au large de l’Indonésie elles culminent à 30°C.</p>
       <p>Ces conditions atmosphériques et océaniques créent une météo à laquelle se sont adaptées les sociétés du bord du Pacifique. L’Indonésie cultive jusqu’à deux récoltes de riz par an grâce aux fortes précipitations et les pays d’Amérique du Sud pêchent en abondance grâce aux remontées d’eau froide.</p>
     </div>
