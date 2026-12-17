@@ -56,3 +56,5 @@
 .vert-globe-nino .vn-leg .vn-actuel{flex-basis:100%;display:flex;justify-content:center;border-top:1px solid #c8c8c8;margin-top:3px;padding-top:4px}
 .vert-globe-nino .vn-leg .vn-actuel .vn-bascule{gap:6px}.vert-globe-nino .vn-leg .vn-actuel b{font-weight:600}
 .vert-globe-nino .vn-leg .vn-actuel span{display:inline-flex;align-items:center}
+/* passage collé au précédent (pas de blanc entre les deux) : le texte se suit comme un seul bloc, sa transition part toujours à son passage */
+.vert-globe-nino.vn-actif .vn-passage+.vn-passage.vn-suite{margin-top:1.2em}
