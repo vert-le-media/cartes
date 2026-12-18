@@ -10,7 +10,11 @@ const REG = {
   declenche: [-0.2, 0.42, 0.42, 0.42, 2, 0.42, 2],  // 1er (repère vide, au niveau du 1er texte) : -0.2 = dès que le texte approche du bas de l'image, quand elle commence à griser  // pour chaque texte, dans l'ordre du bloc ; 2 = ne déclenche rien (4 bis : épisodes extrêmes et La Niña ; 6 : fin de l'article, globe final en fond) : part de son trajet devant l'image à laquelle la transition part (0 = il entre, 1 = il est sorti)
   durees: [3.2, 5, 4, 4.2, 1.8]  // durée de chaque transition, en secondes : azimutale-globe, globe-Miller, normale-El Niño, Miller-globe, conséquences-super El Niño
 };
-const src = document.currentScript && document.currentScript.src, BASE = src ? src.replace(/[^\/]*$/, '') : '';
+// adresse des fichiers (donnees.js) : à côté du script s'il est servi par GitHub Pages ou en local ; sinon (copie mise en cache et minifiée par
+// vert.eco sur la page publiée, ex. globe-el-nino.js?ver=…), l'adresse GitHub complète
+const EN_LIGNE = 'https://vert-le-media.github.io/cartes/el-nino/';
+const src = document.currentScript && document.currentScript.src,
+  BASE = src && /^(file:|https?:\/\/(localhost|127\.0\.0\.1|vert-le-media\.github\.io)[:\/])/.test(src) ? src.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') : EN_LIGNE;
 const LEGENDE = 96;   // hauteur réservée à la légende (= .vn-leg dans le css)
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const L2 = '<span><i class="trame" style="background:#de8c70"></i><i class="trame" style="background:#bf5d42"></i><i class="trame" style="background:#a02d14"></i>Eau chaude</span><span><i class="trame" style="background:#68b2cf"></i><i class="trame" style="background:#4691af"></i><i class="trame" style="background:#23708f"></i>Eau froide</span>';   // les trois niveaux des exports, aux couleurs des conséquences
