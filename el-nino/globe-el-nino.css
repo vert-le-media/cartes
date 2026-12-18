@@ -71,3 +71,7 @@
 .vert-globe-nino .vn-leg .vn-col2 .vn-l{max-width:96px;line-height:1.2}
 .vert-globe-nino .vn-passage.vn-vide{height:0;margin:35vh 0 0;padding:0}  /* repère sans texte : déclenche une transition, ne grise pas l'image */
 .vert-globe-nino.vn-actif .vn-passage.vn-vide+.vn-passage{margin-top:10vh}  /* premier texte juste après le repère : il arrive sur l'azimutale qui devient globe (avant : une hauteur d'image + 40vh de blanc) */
+/* azimutale seule moins longtemps avant le premier texte (2026-12-18) : un peu moins sur ordinateur, nettement moins sur téléphone */
+.vert-globe-nino .vn-passage.vn-vide{margin-top:25vh}
+.vert-globe-nino.vn-actif .vn-passage.vn-vide+.vn-passage{margin-top:6vh}
+@media (max-width:600px){.vert-globe-nino.vn-actif .vn-textes{padding-top:15vh}.vert-globe-nino .vn-passage.vn-vide{margin-top:10vh}.vert-globe-nino.vn-actif .vn-passage.vn-vide+.vn-passage{margin-top:3vh}}  /* téléphone : 25vh de blanc sous l'azimutale avant le texte (avant 80vh) ; ordinateur : 45vh + 25vh = 70vh (avant 80vh) — les marges du repère vide et du texte se confondent */
