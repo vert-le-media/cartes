@@ -7,7 +7,7 @@ const REG = {
   tour: 85,         // durée d'un tour complet du globe, en secondes
   discret: 0.28,    // présence de l'image derrière le texte (1 = pleine)
   gris: 1,          // part de gris derrière le texte (1 = noir et blanc)
-  declenche: [0.1, 0.42, 0.42, 0.42, 2, 0.42, 2],  // pour chaque texte, dans l'ordre du bloc ; 2 = ne déclenche rien (4 bis : épisodes extrêmes et La Niña ; 6 : fin de l'article, globe final en fond) : part de son trajet devant l'image à laquelle la transition part (0 = il entre, 1 = il est sorti)
+  declenche: [-0.2, 0.42, 0.42, 0.42, 2, 0.42, 2],  // 1er (repère vide, au niveau du 1er texte) : -0.2 = dès que le texte approche du bas de l'image, quand elle commence à griser  // pour chaque texte, dans l'ordre du bloc ; 2 = ne déclenche rien (4 bis : épisodes extrêmes et La Niña ; 6 : fin de l'article, globe final en fond) : part de son trajet devant l'image à laquelle la transition part (0 = il entre, 1 = il est sorti)
   durees: [3.2, 5, 4, 4.2, 1.8]  // durée de chaque transition, en secondes : azimutale-globe, globe-Miller, normale-El Niño, Miller-globe, conséquences-super El Niño
 };
 const src = document.currentScript && document.currentScript.src, BASE = src ? src.replace(/[^\/]*$/, '') : '';
@@ -287,6 +287,13 @@ function dimensionner() {
   lCol = l; hFen = h;
   const w = Math.round(Math.min(l, (h * 0.9 - LEGENDE) * 1400 / 1650));
   module.style.setProperty('--vn-w', w + 'px'); module.style.setProperty('--vn-h', Math.round(w * 1650 / 1400 + LEGENDE) + 'px');
+  // premiers paragraphes avant la carte (repère vide en tête) : le 1er texte commence une hauteur d'écran après la fin du paragraphe précédent
+  // (il apparaît en bas quand l'autre sort par le haut) ; mesuré, car les marges du site et de l'aperçu diffèrent
+  const av = module.previousElementSibling;
+  if (module.querySelector('.vn-vide') && av) {
+    const e = module.getBoundingClientRect().top - av.getBoundingClientRect().bottom;
+    module.style.setProperty('--vn-debut', Math.max(0, h - e - Math.round(w * 1650 / 1400 + LEGENDE)) + 'px');
+  }
   dessinerGlobe(); rendreM(); tailleV(); applique = -1;
 }
 // --- avancement : un passage déclenche l'étape suivante en arrivant devant l'image ; la transition se déroule ensuite seule (retour en remontant)
