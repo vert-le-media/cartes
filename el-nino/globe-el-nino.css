@@ -71,5 +71,3 @@
 .vert-globe-nino .vn-leg .vn-col2 .vn-l{max-width:96px;line-height:1.2}
 .vert-globe-nino .vn-passage.vn-vide{height:0;margin:35vh 0 0;padding:0}  /* repère sans texte : déclenche une transition, ne grise pas l'image */
 .vert-globe-nino.vn-actif .vn-passage.vn-vide+.vn-passage{margin-top:10vh}  /* premier texte juste après le repère : il arrive sur l'azimutale qui devient globe (avant : une hauteur d'image + 40vh de blanc) */
-/* bloc précédé des premiers paragraphes : remonté pour raccourcir le blanc avant l'azimutale (le haut de l'image est déjà blanc) ; -18px reste dans la marge du paragraphe, l'image ne recouvre pas le texte */
-p+.vert-globe-nino{margin-top:-18px}
