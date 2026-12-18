@@ -11,8 +11,7 @@ const REG = {
   durees: [3.2, 5, 4, 4.2, 1.8]  // durée de chaque transition, en secondes : azimutale-globe, globe-Miller, normale-El Niño, Miller-globe, conséquences-super El Niño
 };
 const src = document.currentScript && document.currentScript.src, BASE = src ? src.replace(/[^\/]*$/, '') : '';
-const LEGENDE = 96;
-const HAUT = 0.08;   // remontée de l'azimutale au départ, en part de la largeur de l'image (le dessin a ~14 % de blanc au-dessus du disque dans son cadre)   // hauteur réservée à la légende (= .vn-leg dans le css)
+const LEGENDE = 96;   // hauteur réservée à la légende (= .vn-leg dans le css)
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const L2 = '<span><i class="trame" style="background:#de8c70"></i><i class="trame" style="background:#bf5d42"></i><i class="trame" style="background:#a02d14"></i>Eau chaude</span><span><i class="trame" style="background:#68b2cf"></i><i class="trame" style="background:#4691af"></i><i class="trame" style="background:#23708f"></i>Eau froide</span>';   // les trois niveaux des exports, aux couleurs des conséquences
 // légende en colonnes (choix du 2026-12-17, maquette D) : couleur d'abord, puis ce qu'elle désigne ; titres alignés sur le bord gauche des figurés ; plus de cases à cocher
@@ -327,9 +326,6 @@ function poser(T) {
   const mil = G.m >= 1;
   plans.m.style.visibility = mil ? 'visible' : 'hidden'; plans.g.style.visibility = mil || dessin >= 1 ? 'hidden' : 'visible';
   plans.d.style.visibility = dessin > 0 ? 'visible' : 'hidden'; plans.d.style.opacity = dessin;
-  // azimutale remontée dans le cadre (qui la coupe) tant qu'elle est seule : moins de blanc sous les premiers paragraphes ; redescend pendant qu'elle devient globe
-  const haut = T < 1 ? '0 ' + (-HAUT * (1 - lisse(Math.min(1, T))) * scene.clientWidth).toFixed(1) + 'px' : '';
-  if (plans.d.style.translate !== haut) { plans.d.style.translate = haut; plans.g.style.translate = haut; }
   if (mil) rendreM(); else dessinerGlobe();
   const e = Math.round(T);
   if (e !== etapeLeg) { etapeLeg = e; if (e !== 5) { voir.z = voir.p = true; kz = kp = 1; } leg.innerHTML = e === 5 ? L6(dessinPicto(G.forme)) : LEG[e]; }
