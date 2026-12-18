@@ -15,7 +15,7 @@ const LEGENDE = 96;   // hauteur réservée à la légende (= .vn-leg dans le cs
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const L2 = '<span><i class="trame" style="background:#de8c70"></i><i class="trame" style="background:#bf5d42"></i><i class="trame" style="background:#a02d14"></i>Eau chaude</span><span><i class="trame" style="background:#68b2cf"></i><i class="trame" style="background:#4691af"></i><i class="trame" style="background:#23708f"></i>Eau froide</span>';   // les trois niveaux des exports, aux couleurs des conséquences
 // légende en colonnes (choix du 2026-12-17, maquette D) : couleur d'abord, puis ce qu'elle désigne ; titres alignés sur le bord gauche des figurés ; plus de cases à cocher
-const COL1 = '<div class="vn-col"><b>Effets habituels</b><span class="vn-f">1 sur 2</span><span class="vn-f">+ de 6 sur 10</span><span></span><i style="background:#de8c70"></i><i style="background:#a02d14"></i><span class="vn-l">Plus sec</span><i style="background:#68b2cf"></i><i style="background:#23708f"></i><span class="vn-l">Plus humide</span></div>';
+const COL1 = '<div class="vn-col"><b>Effets habituels</b><i style="background:#de8c70"></i><i style="background:#a02d14"></i><span class="vn-l">Plus sec</span><i style="background:#68b2cf"></i><i style="background:#23708f"></i><span class="vn-l">Plus humide</span></div>';
 const L1 = '<div class="vn-cols">' + COL1 + '</div>';
 // étapes : 0 azimutale, 1 globe vide, 2 Miller normale, 3 Miller El Niño, 4 globe des conséquences, 5 globe du super El Niño (zones + pictos)
 const LEG = ['', '', L2, L2, L1, ''];
