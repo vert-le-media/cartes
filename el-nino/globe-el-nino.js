@@ -342,7 +342,7 @@ function poser(T) {
   if (e !== etapeLeg) { etapeLeg = e; if (e !== 5) { voir.z = voir.p = true; kz = kp = 1; } leg.innerHTML = e === 5 ? L6(dessinPicto(G.forme)) : LEG[e]; }
 }
 const doigt = matchMedia('(hover:none)').matches, fig = module.dataset.picto === 'carre' ? 'carré' : 'losange';
-const AIDE = ['Faites glisser le globe pour le faire tourner',
+const AIDE = ['Faites tourner le globe',
   doigt ? 'Faites tourner le globe et touchez un ' + fig + ' pour voir le détail' : 'Faites tourner le globe et cliquez sur un ' + fig + ' pour voir le détail'];
 const toile = $('#globe'), conseil = $('#aide'); toile.setAttribute('role', 'img');
 // le thème de vert.eco (scroll-selection.js) prend tout glisser à la souris pour une sélection de texte et passe html/body en overflow:hidden,
@@ -393,7 +393,7 @@ function image(t) {
   if (cache !== fond.hasAttribute('aria-hidden')) { if (cache) fond.setAttribute('aria-hidden', 'true'); else fond.removeAttribute('aria-hidden'); }
   // indication sous le globe, tant qu'il est manipulable : tourner (globe des effets habituels) ; tourner + losanges (super El Niño)
   if (prise) { const t = AIDE[T >= 4.5 ? 1 : 0]; if (conseil.textContent !== t) conseil.textContent = t; }
-  conseil.style.opacity = prise ? 1 : 0;
+  conseil.style.opacity = prise && !G.fige ? 1 : 0;   // masquée pendant qu'une infobulle est ouverte (G.fige), pour ne pas passer sur son texte
   if (M.app > 0) vents(tourne ? Math.min(3, dt * 60) : 0);
   if (visible) requestAnimationFrame(image);
 }
