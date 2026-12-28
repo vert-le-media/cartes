@@ -289,7 +289,9 @@ function dimensionner() {
   // la barre d'adresse des mobiles fait varier la hauteur : on ne redimensionne que pour un vrai changement
   if (l === lCol && Math.abs(h - hFen) < 130) return;
   lCol = l; hFen = h;
-  const w = Math.round(Math.min(l, (h * 0.9 - LEGENDE) * 1400 / 1650));
+  // data-reserve (pages autonomes) : sélecteur du titre au-dessus du globe, dont la hauteur (une ou deux lignes selon la largeur) est retirée au globe
+  const tit = module.dataset.reserve && document.querySelector(module.dataset.reserve), res = tit ? tit.getBoundingClientRect().height + parseFloat(getComputedStyle(tit).marginBottom) : 0;
+  const w = Math.round(Math.min(l, (h * 0.9 - LEGENDE - res) * 1400 / 1650));
   module.style.setProperty('--vn-w', w + 'px'); module.style.setProperty('--vn-h', Math.round(w * 1650 / 1400 + LEGENDE) + 'px');
   // premiers paragraphes avant la carte (repère vide en tête) : le 1er texte commence une hauteur d'écran après la fin du paragraphe précédent
   // (il apparaît en bas quand l'autre sort par le haut) ; mesuré, car les marges du site et de l'aperçu diffèrent
@@ -411,6 +413,7 @@ await pacifique(); module.classList.add('vn-actif'); dimensionner();
 // au chargement, on se place directement à l'étape correspondant à la page
 [T, dim] = mesure(); if (T >= 2) lonG = -85; dLon = court(lonG, C0); poser(T);
 addEventListener('resize', dimensionner);
+if (module.dataset.reserve && document.fonts) document.fonts.ready.then(() => { lCol = 0; dimensionner(); });   // le titre peut changer de hauteur une fois la police chargée
 if (window.ResizeObserver) new ResizeObserver(dimensionner).observe(module);
 $('#globe').addEventListener('webglcontextlost', e => e.preventDefault());
 $('#globe').addEventListener('webglcontextrestored', async () => { await globe(); applique = -1; });
