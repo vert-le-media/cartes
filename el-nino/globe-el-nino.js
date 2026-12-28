@@ -303,7 +303,10 @@ function dimensionner() {
 // --- avancement : un passage déclenche l'étape suivante en arrivant devant l'image ; la transition se déroule ensuite seule (retour en remontant)
 const passages = [...module.querySelectorAll('.vn-passage')], borne = x => Math.max(0, Math.min(1, x)), bt = (k, a, b) => lisse(borne((k - a) / (b - a)));
 let etapeVisee = 0;
+// page autonome (globe-consequences.html) : data-etape fige l'image sur une étape, sans texte ni défilement
+const FIXE = module.dataset.etape ? +module.dataset.etape : -1;
 function mesure() {
+  if (FIXE >= 0) return [FIXE, 0];
   const f = scene.getBoundingClientRect(), marge = innerHeight * 0.1; let t = 0, r = 0;
   for (const [n, p] of passages.entries()) {
     const b = p.getBoundingClientRect();
