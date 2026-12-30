@@ -74,3 +74,13 @@
 /* premiers paragraphes avant la carte (2026-12-18) : le 1er texte commence une hauteur d'écran après la fin du paragraphe précédent (--vn-debut, calculé dans le js) */
 .vert-globe-nino.vn-actif .vn-textes:has(>.vn-vide){padding-top:var(--vn-debut,45vh)}
 .vert-globe-nino .vn-passage.vn-vide,.vert-globe-nino.vn-actif .vn-passage.vn-vide+.vn-passage{margin-top:0}
+
+/* légende à droite du globe, à sa hauteur (data-legende="cote", page autonome ; classe posée par le js quand la place le permet) */
+.vert-globe-nino.vn-cote.vn-actif .vn-fond{display:flex;align-items:center;justify-content:center}
+.vert-globe-nino.vn-cote .vn-scene{margin:0;flex:none}
+.vert-globe-nino.vn-cote .vn-cotecol{width:230px;flex:none;padding-left:20px;box-sizing:border-box;pointer-events:auto}
+.vert-globe-nino.vn-cote .vn-leg{height:auto;padding:0;justify-content:flex-start;font-size:14px}
+.vert-globe-nino.vn-cote .vert-globe-nino-sources{margin:32px 0 0}
+.vert-globe-nino.vn-cote .vn-leg .vn-cols{flex-direction:column;align-items:flex-start;gap:16px}
+.vert-globe-nino.vn-cote .vn-leg .vn-col2{border-left:0;margin-left:0;padding-left:0;border-top:1px solid #c8c8c8;padding-top:14px;align-self:auto}
+.vert-globe-nino.vn-cote .vn-leg .vn-col2 .vn-l{max-width:none}

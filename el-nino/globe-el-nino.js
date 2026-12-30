@@ -15,7 +15,7 @@ const REG = {
 const EN_LIGNE = 'https://vert-le-media.github.io/cartes/el-nino/';
 const src = document.currentScript && document.currentScript.src,
   BASE = src && /^(file:|https?:\/\/(localhost|127\.0\.0\.1|vert-le-media\.github\.io)[:\/])/.test(src) ? src.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') : EN_LIGNE;
-const LEGENDE = 96;   // hauteur réservée à la légende (= .vn-leg dans le css)
+const LEGENDE = 96, LEG_COTE = 230;   // LEG_COTE : largeur de la légende placée à droite du globe (data-legende="cote")   // hauteur réservée à la légende (= .vn-leg dans le css)
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const L2 = '<span><i class="trame" style="background:#de8c70"></i><i class="trame" style="background:#bf5d42"></i><i class="trame" style="background:#a02d14"></i>Eau chaude</span><span><i class="trame" style="background:#68b2cf"></i><i class="trame" style="background:#4691af"></i><i class="trame" style="background:#23708f"></i>Eau froide</span>';   // les trois niveaux des exports, aux couleurs des conséquences
 // légende en colonnes (choix du 2026-12-17, maquette D) : couleur d'abord, puis ce qu'elle désigne ; titres alignés sur le bord gauche des figurés ; plus de cases à cocher
@@ -284,6 +284,8 @@ function vents(pas){const r=devicePixelRatio||1,w=cv.clientWidth,hh=cv.clientHei
 // --- mise en page
 const scene = $('.vn-scene'), leg = $('.vn-leg'), plans = {d: $('#dessin'), g: $('#glob'), m: $('#miller')};
 let hFen = 0, lCol = 0;
+const colCote = document.createElement('div'); colCote.className = 'vn-cotecol';
+const srcs = module.nextElementSibling && module.nextElementSibling.classList.contains('vert-globe-nino-sources') ? module.nextElementSibling : null;
 function dimensionner() {
   const l = module.clientWidth, h = innerHeight;
   // la barre d'adresse des mobiles fait varier la hauteur : on ne redimensionne que pour un vrai changement
@@ -291,8 +293,15 @@ function dimensionner() {
   lCol = l; hFen = h;
   // data-reserve (pages autonomes) : sélecteur du titre au-dessus du globe, dont la hauteur (une ou deux lignes selon la largeur) est retirée au globe
   const tit = module.dataset.reserve && document.querySelector(module.dataset.reserve), res = tit ? tit.getBoundingClientRect().height + parseFloat(getComputedStyle(tit).marginBottom) : 0;
-  const w = Math.round(Math.min(l, (h * 0.9 - LEGENDE - res) * 1400 / 1650));
-  module.style.setProperty('--vn-w', w + 'px'); module.style.setProperty('--vn-h', Math.round(w * 1650 / 1400 + LEGENDE) + 'px');
+  // data-legende="cote" (page autonome) : légende à droite du globe, à sa hauteur, dès que la place le permet ; sinon dessous comme ailleurs
+  const cote = module.dataset.legende === 'cote' && l >= 600, LG = cote ? 0 : LEGENDE; module.classList.toggle('vn-cote', cote);
+  // côté : légende puis sources et signature dans une colonne à droite du globe ; sinon chacun reprend sa place (légende sous le globe, sources après le module)
+  if (cote !== !!colCote.parentNode) {
+    if (cote) { scene.after(colCote); colCote.append(leg); if (srcs) colCote.append(srcs); }
+    else { scene.after(leg); if (srcs) module.after(srcs); colCote.remove(); }
+  }
+  const w = Math.round(Math.min(l - (cote ? LEG_COTE : 0), (h * 0.9 - LG - res) * 1400 / 1650));
+  module.style.setProperty('--vn-w', w + 'px'); module.style.setProperty('--vn-h', Math.round(w * 1650 / 1400 + LG) + 'px');
   // premiers paragraphes avant la carte (repère vide en tête) : le 1er texte commence une hauteur d'écran après la fin du paragraphe précédent
   // (il apparaît en bas quand l'autre sort par le haut) ; mesuré, car les marges du site et de l'aperçu diffèrent
   const av = module.previousElementSibling;
